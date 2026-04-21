@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lost &amp; Found Management System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/png" href="/Images/lost and found.png">
+   
+</head>
+<body>
+<!-- ══════════════════════ LOGIN SCREEN ══════════════════════ -->
+<div id="login-screen">
+  <div class="login-left">
+    <div class="login-brand"><i class="bi bi-search-heart-fill me-2"></i>Lost &amp; Found</div>
+    <p class="login-tagline">Campus Item Recovery System</p>
+    <div class="login-art">
+      <div class="art-card"><i class="bi bi-arrow-down-circle-fill"></i><strong>Lost Items</strong><span>Report &amp; track</span></div>
+      <div class="art-card"><i class="bi bi-arrow-up-circle-fill"></i><strong>Found Items</strong><span>Log &amp; notify</span></div>
+      <div class="art-card"><i class="bi bi-file-earmark-check-fill"></i><strong>Claims</strong><span>Verify &amp; release</span></div>
+      <div class="art-card"><i class="bi bi-people-fill"></i><strong>Users</strong><span>Manage roles</span></div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to access the system</p>
+
+    <div class="role-tabs">
+      <div class="role-tab active" data-role="admin" onclick="selectRole('admin',this)">
+        <i class="bi bi-shield-fill-check"></i>Admin
+      </div>
+      <div class="role-tab" data-role="staff" onclick="selectRole('staff',this)">
+        <i class="bi bi-person-badge-fill"></i>Staff
+      </div>
+      <div class="role-tab" data-role="reporter" onclick="selectRole('reporter',this)">
+        <i class="bi bi-person-fill"></i>Reporter
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Email Address</label>
+      <input id="l-email" type="email" class="form-control" placeholder="Enter your email" autocomplete="username">
+    </div>
+    <div class="mb-1">
+      <label class="form-label">Password</label>
+      <div class="position-relative">
+        <input id="l-pass" type="password" class="form-control pe-5" placeholder="Enter your password" autocomplete="current-password"
+          onkeydown="if(event.key==='Enter')doLogin()">
+        <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-1 p-1 text-secondary"
+          onclick="togglePass()" style="font-size:1rem;line-height:1;border:none;background:none;">
+          <i class="bi bi-eye" id="pass-eye"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="login-error" id="login-error">
+      <i class="bi bi-exclamation-circle me-1"></i><span id="login-error-msg">Invalid credentials.</span>
+    </div>
+
+    <button class="btn-login mt-3" onclick="doLogin()">
+      <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+    </button>
+
+    <div class="login-hint">
+      <strong>Demo Credentials</strong><br>
+      Admin: admin@lfms.com / admin123<br>
+      Staff: mcruz@mail.com / staff123<br>
+      Reporter: jsantos@mail.com / report123
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ APP SCREEN ══════════════════════ -->
+<div id="app-screen">
+  <div class="app-container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-brand">
+        <i class="bi bi-search-heart-fill" style="color:#4fb3d9;font-size:1.6rem;"></i>
+        <div class="sidebar-title">Lost &amp; Found<br>Management<br>System</div>
+      </div>
+
+      <div class="nav-section">Main menu</div>
+      <a class="nav-link active" data-page="dashboard">
+        <i class="bi bi-house-door"></i> <span>Dashboard</span>
+      </a>
+      <a class="nav-link" data-page="lost">
+        <i class="bi bi-search"></i> <span>Lost Items</span>
+        <span class="nav-count-badge red" id="nb-lost">0</span>
+      </a>
+      <a class="nav-link" data-page="found">
+        <i class="bi bi-box-seam"></i> <span>Found Items</span>
+        <span class="nav-count-badge green" id="nb-found">0</span>
+      </a>
+      <a class="nav-link" data-page="recent">
+        <i class="bi bi-clock-history"></i> <span>Recent activity</span>
+        <span class="nav-count-badge blue" id="nb-activity">5</span>
+      </a>
+      <a class="nav-link" data-page="claims">
+        <i class="bi bi-file-earmark-check"></i> <span>Claims Items</span>
+        <span class="nav-count-badge blue" id="nb-claims">0</span>
+      </a>
+      <a class="nav-link admin-only" data-page="users">
+        <i class="bi bi-people"></i> <span>Users</span>
+      </a>
+
+      <div class="sidebar-account">
+        <div class="nav-section">Account</div>
+        <a class="nav-link"><i class="bi bi-bell"></i> <span>Notifications</span></a>
+        <a class="nav-link"><i class="bi bi-gear"></i> <span>Settings</span></a>
+        <a class="nav-link"><i class="bi bi-question-circle"></i> <span>FAQ</span></a>
+      </div>
+    </div>
+
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+
+      <!-- TOP BAR -->
+      <div class="top-bar">
+        <div class="search-pill">
+          <i class="bi bi-search"></i>
+          <input type="text" placeholder="Search items by name, location, or ID...">
+        </div>
+
+        <div class="topbar-right">
+          <!-- Green: Found Items quick nav -->
+          <button class="btn-found-items write-only" onclick="openModal('add-item','found')">
+            <i class="bi bi-plus-lg"></i> Found Items
+          </button>
+          <!-- Red: Report Lost -->
+          <button class="btn-report-found write-only" onclick="openModal('add-item','lost')">
+            <i class="bi bi-plus-lg"></i> Report Found
+          </button>
+
+          <div class="topbar-bell">
+            <i class="bi bi-bell"></i>
+          </div>
+
+          <span class="readonly-badge" id="readonly-badge" style="display:none;">View Only</span>
+
+          <div class="topbar-user-pill">
+            <div class="topbar-avatar" id="nav-avatar"></div>
+            <div class="topbar-user-info">
+              <span class="topbar-user-name" id="nav-username"></span>
+              <span class="topbar-user-role" id="nav-role-badge"></span>
+            </div>
+          </div>
+
+          <button class="btn btn-outline-secondary btn-sm ms-1" onclick="doLogout()" style="border:none;" title="Logout">
+            <i class="bi bi-box-arrow-right fs-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN CONTENT -->
+      <div class="main-content">
+
+        <!-- ── DASHBOARD PAGE ── -->
+        <div id="page-dashboard" class="page active">
+          <div class="dashboard-title">
+            <span class="text-primary">Dashboard</span> <span class="text-secondary">Overview</span>
+          </div>
+          <p class="dash-welcome">Welcome back! Here's what's happening today.</p>
+
+          <!-- Metric Cards -->
+          <div class="metric-cards-row">
+            <div class="metric-card">
+              <div class="metric-card-icon red"><i class="bi bi-exclamation-circle-fill"></i></div>
+              <div class="metric-card-body">
+                <div class="metric-card-val" id="m-lost">0</div>
+                <div class="metric-card-lbl">Total Lost Items</div>
+                <div class="metric-card-sub pos" id="m-lost-sub"></div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card-icon green"><i class="bi bi-check-circle-fill"></i></div>
+              <div class="metric-card-body">
+                <div class="metric-card-val" id="m-found">0</div>
+                <div class="metric-card-lbl">Found Items</div>
+                <div class="metric-card-sub pos" id="m-found-sub"></div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card-icon orange"><i class="bi bi-hourglass-split"></i></div>
+              <div class="metric-card-body">
+                <div class="metric-card-val" id="m-pending">0</div>
+                <div class="metric-card-lbl">Pending Items</div>
+                <div class="metric-card-sub neg" id="m-pending-sub"></div>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card-icon blue"><i class="bi bi-clipboard2-check-fill"></i></div>
+              <div class="metric-card-body">
+                <div class="metric-card-val" id="m-unclaimed">0</div>
+                <div class="metric-card-lbl">Claim Items</div>
+                <div class="metric-card-sub pos" id="m-claim-sub"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activities + Recent Report -->
+          <div class="dash-panels">
+            <div class="dash-panel-card">
+              <div class="dash-panel-header">Recent Activities</div>
+              <div id="dash-activity" style="max-height:320px;overflow-y:auto;"></div>
+            </div>
+            <div class="dash-panel-card">
+              <div class="dash-panel-header">Recent Report</div>
+              <div class="p-0">
+                <table class="table table-hover mb-0">
+                  <thead class="table-light"><tr><th class="ps-3" style="font-size:0.78rem;">Item</th><th style="font-size:0.78rem;">Type</th><th style="font-size:0.78rem;">Date</th><th style="font-size:0.78rem;">Status</th></tr></thead>
+                  <tbody id="dash-recent"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── RECENT ACTIVITY PAGE ── -->
+        <div id="page-recent" class="page">
+          <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">Recent <span class="text-secondary fw-normal">Activity</span></h4>
+          <div class="row">
+            <div class="col-md-8">
+              <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body p-0" id="page-activity-content"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── LOST ITEMS PAGE ── -->
+        <div id="page-lost" class="page">
+          <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">Lost <span class="text-secondary fw-normal">Items</span></h4>
+          <div class="d-flex gap-2 mb-3">
+            <input type="text" id="lost-search" class="form-control" style="max-width:300px" placeholder="Search lost items...">
+            <button class="btn btn-danger write-only" onclick="openModal('add-item','lost')"><i class="bi bi-plus-lg me-1"></i>Report Lost Item</button>
+          </div>
+          <div class="d-flex gap-2 mb-3" id="lost-filters">
+            <button class="btn btn-sm btn-primary active-filter" onclick="setFilter('lost','all',this)">All</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','unclaimed',this)">Unclaimed</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','pending',this)">Pending</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','claimed',this)">Claimed</button>
+          </div>
+          <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-0">
+              <table class="table table-hover mb-0">
+                <thead class="table-light"><tr><th class="ps-3">Item</th><th>Category</th><th>Location</th><th>Date</th><th>Reporter</th><th>Status</th><th></th></tr></thead>
+                <tbody id="tbl-lost"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── FOUND ITEMS PAGE ── -->
+        <div id="page-found" class="page">
+          <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">Found <span class="text-secondary fw-normal">Items</span></h4>
+          <div class="d-flex gap-2 mb-3">
+            <input type="text" id="found-search" class="form-control" style="max-width:300px" placeholder="Search found items...">
+            <button class="btn btn-success write-only" onclick="openModal('add-item','found')"><i class="bi bi-plus-lg me-1"></i>Report Found Item</button>
+          </div>
+          <div class="d-flex gap-2 mb-3" id="found-filters">
+            <button class="btn btn-sm btn-primary active-filter" onclick="setFilter('found','all',this)">All</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','unclaimed',this)">Unclaimed</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','pending',this)">Pending</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','claimed',this)">Claimed</button>
+          </div>
+          <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-0">
+              <table class="table table-hover mb-0">
+                <thead class="table-light"><tr><th class="ps-3">Item</th><th>Category</th><th>Location</th><th>Date</th><th>Reporter</th><th>Status</th><th></th></tr></thead>
+                <tbody id="tbl-found"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── CLAIMS PAGE ── -->
+        <div id="page-claims" class="page">
+          <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">Item <span class="text-secondary fw-normal">Claims</span></h4>
+          <div class="d-flex gap-2 mb-3">
+            <input type="text" id="claims-search" class="form-control" style="max-width:300px" placeholder="Search claims...">
+            <button class="btn btn-primary write-only" onclick="openModal('add-claim')"><i class="bi bi-plus-lg me-1"></i>New Claim</button>
+          </div>
+          <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-0">
+              <table class="table table-hover mb-0">
+                <thead class="table-light"><tr><th class="ps-3">Claim ID</th><th>Item</th><th>Claimant</th><th>Contact</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="tbl-claims"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── USERS PAGE ── -->
+        <div id="page-users" class="page">
+          <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">System <span class="text-secondary fw-normal">Users</span></h4>
+          <div class="d-flex gap-2 mb-3">
+            <input type="text" id="users-search" class="form-control" style="max-width:300px" placeholder="Search users...">
+            <button class="btn btn-primary" onclick="openModal('add-user')"><i class="bi bi-plus-lg me-1"></i>Add User</button>
+          </div>
+          <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-0">
+              <table class="table table-hover mb-0">
+                <thead class="table-light"><tr><th class="ps-3">Name</th><th>Email</th><th>Role</th><th>Reports</th><th>Joined</th><th></th></tr></thead>
+                <tbody id="tbl-users"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /main-content -->
+    </div><!-- /main-wrapper -->
+  </div><!-- /app-container -->
+</div><!-- /app-screen -->
+
+<!-- ══════════════════════ MODAL: REPORT ITEM ══════════════════════ -->
+<div class="modal fade" id="modal-add-item" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow" style="border-radius:14px;overflow:hidden;">
+
+      <!-- Header changes based on type -->
+      <div id="modal-item-header-lost" class="modal-item-header-lost">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 id="modal-item-title">Report Lost Item</h5>
+            <p id="modal-item-sub">Fill in the details to report a Lost Item</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" style="margin-top:2px;"></button>
+        </div>
+      </div>
+
+      <div class="modal-form-body">
+
+        <!-- Reporter info strip -->
+        <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+          <div style="font-size:0.75rem;font-weight:700;color:#64748b;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:10px;">
+            <i class="bi bi-person-circle me-1"></i> Reporter Information
+          </div>
+          <div class="modal-form-row" style="margin-bottom:0;">
+            <div class="modal-form-group" style="margin-bottom:0;">
+              <label>Full Name <span class="req">*</span></label>
+              <input id="fi-rep" type="text" class="form-control" placeholder="Enter your full name">
+            </div>
+            <div class="modal-form-group" style="margin-bottom:0;">
+              <label>Student ID <span class="req">*</span></label>
+              <input id="fi-student-id" type="text" class="form-control" placeholder="eg., 2021-00123">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-form-row">
+          <div class="modal-form-group">
+            <label>Item Name <span class="req">*</span></label>
+            <input id="fi-name" type="text" class="form-control" placeholder="eg., School ID, wallet, Phone">
+          </div>
+          <div class="modal-form-group">
+            <label>Category <span class="req">*</span></label>
+            <select id="fi-cat" class="form-select">
+              <option value="" disabled selected>Select Category</option>
+              <option>Electronics</option><option>Accessories</option><option>Documents</option>
+              <option>Clothing</option><option>Keys</option><option>Bags</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-form-group">
+          <label>Location <span class="req">*</span></label>
+          <input id="fi-loc" type="text" class="form-control" placeholder="eg., Canteen, Library,">
+        </div>
+        <div class="modal-form-row">
+          <div class="modal-form-group">
+            <label>Date <span class="req">*</span></label>
+            <input id="fi-date" type="date" class="form-control">
+          </div>
+          <div class="modal-form-group">
+            <label>Time <span class="req">*</span></label>
+            <input id="fi-time" type="time" class="form-control">
+          </div>
+        </div>
+        <div class="modal-form-group">
+          <label>Description <span class="req">*</span></label>
+          <textarea id="fi-desc" class="form-control" rows="3" placeholder="Provide detailed description including color, brand, unique features, etc."></textarea>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center px-4 pb-4">
+        <button class="btn-cancel-modal" data-bs-dismiss="modal">Cancel</button>
+        <button id="btn-submit-item" class="btn-submit-lost" onclick="submitItem()">Submit Report</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ MODAL: NEW CLAIM ══════════════════════ -->
+<div class="modal fade" id="modal-add-claim" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content border-0 shadow" style="border-radius:14px;overflow:hidden;">
+    <div style="background:#eff6ff;border-bottom:2px solid #93c5fd;padding:16px 20px;border-radius:14px 14px 0 0;">
+      <div class="d-flex justify-content-between">
+        <div>
+          <h5 style="color:#1d4ed8;font-weight:700;margin:0;font-size:1rem;">New Claim</h5>
+          <p style="color:#3b82f6;font-size:0.78rem;margin:2px 0 0;">Fill in the details to submit a claim</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+    </div>
+    <div class="modal-form-body">
+      <div class="modal-form-group"><label>Select Item <span class="req">*</span></label><select id="fc-item" class="form-select"></select></div>
+      <div class="modal-form-group"><label>Claimant Name <span class="req">*</span></label><input id="fc-name" type="text" class="form-control" placeholder="Full name"></div>
+      <div class="modal-form-group"><label>Contact <span class="req">*</span></label><input id="fc-contact" type="text" class="form-control" placeholder="Email or phone"></div>
+      <div class="modal-form-group"><label>Proof of Ownership</label><textarea id="fc-proof" class="form-control" rows="3" placeholder="Describe identifying features..."></textarea></div>
+    </div>
+    <div class="d-flex justify-content-between px-4 pb-4">
+      <button class="btn-cancel-modal" data-bs-dismiss="modal">Cancel</button>
+      <button class="btn-submit-found" onclick="submitClaim()">Submit Claim</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- ══════════════════════ MODAL: ADD USER ══════════════════════ -->
+<div class="modal fade" id="modal-add-user" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content border-0 shadow" style="border-radius:14px;overflow:hidden;">
+    <div class="modal-header bg-light"><h5 class="modal-title fw-bold">Add User</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-form-body">
+      <div class="modal-form-group"><label>Full Name</label><input id="fu-name" type="text" class="form-control" placeholder="Full name"></div>
+      <div class="modal-form-group"><label>Email</label><input id="fu-email" type="email" class="form-control" placeholder="email@example.com"></div>
+      <div class="modal-form-group"><label>Role</label><select id="fu-role" class="form-select"><option>Reporter</option><option>Staff</option><option>Admin</option></select></div>
+    </div>
+    <div class="d-flex justify-content-between px-4 pb-4">
+      <button class="btn-cancel-modal" data-bs-dismiss="modal">Cancel</button>
+      <button class="btn-submit-found" onclick="submitUser()">Add User</button>
+    </div>
+  </div></div>
+</div>
+
+<div class="notification" id="toast-area"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="js/lostItems.js"></script>
+<script>
+// ── ACCOUNTS ──
+
+</script>
+</body>
+</html>

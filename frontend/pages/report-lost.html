@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report Lost Item</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+  <header>
+    <h1>📦 Campus Lost & Found</h1>
+        <nav>
+        <a href="../index.html">Home</a>
+        <a href="report-lost.html">Report Lost Item</a>
+        </nav>
+  </header>
+
+  <main>
+    <h2>Report a Lost Item</h2>
+
+    <form id="reportForm">
+      <input type="text"   id="itemName"    placeholder="Item Name"        required />
+      <textarea            id="description" placeholder="Description"      required></textarea>
+      <input type="text"   id="location"    placeholder="Where was it lost?" required />
+      <input type="text"   id="reportedBy"  placeholder="Your Name"        required />
+      <input type="text"   id="contactNo"   placeholder="Contact Number"   required />
+      <button type="submit">Submit Report</button>
+    </form>
+
+    <p id="message"></p>
+  </main>
+
+  <script src="../js/lostItems.js"></script>
+</body>
+</html>
