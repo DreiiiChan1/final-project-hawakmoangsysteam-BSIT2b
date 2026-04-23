@@ -40,6 +40,7 @@
 
   <div class="login-right">
 
+<<<<<<< HEAD
     <!-- Auth Mode Toggle -->
     <div class="auth-toggle">
       <button class="auth-toggle-btn active" id="tab-signin" onclick="switchAuthTab('signin')">
@@ -48,6 +49,52 @@
       <button class="auth-toggle-btn" id="tab-signup" onclick="switchAuthTab('signup')">
         Sign Up
       </button>
+=======
+    <!-- LOGIN FORM -->
+    <form id="login-form" action="#" method="POST"
+      onsubmit="event.preventDefault(); doLogin();">
+
+      <div class="mb-3">
+        <label class="form-label" for="l-email">Email Address</label>
+        <input id="l-email" name="email" type="email"
+          class="form-control" placeholder="Enter your email"
+          autocomplete="username" required>
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label" for="l-pass">Password</label>
+        <div class="position-relative">
+          <input id="l-pass" name="password" type="password"
+            class="form-control pe-5" placeholder="Enter your password"
+            autocomplete="current-password" required>
+          <button type="button"
+            class="btn btn-link position-absolute top-50 end-0
+            translate-middle-y me-1 p-1 text-secondary"
+            onclick="togglePass()"
+            style="font-size:1rem;line-height:1;border:none;background:none;">
+            <i class="bi bi-eye" id="pass-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="login-error" id="login-error">
+        <i class="bi bi-exclamation-circle me-1"></i>
+        <span id="login-error-msg">Invalid credentials.</span>
+      </div>
+
+      <button type="submit" class="btn-login mt-3">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+      </button>
+
+    </form>
+
+    <!-- REMOVED in production: only keep for demo/development -->
+    <div class="login-hint">
+      <strong>Demo Credentials</strong><br>
+      Admin / Staff: admin@lfms.com / admin123<br>
+      Staff: mcruz@mail.com / staff123<br>
+      Reporter: jsantos@mail.com / report123
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
     </div>
 
     <!-- ── SIGN IN PANEL ── -->
@@ -374,11 +421,19 @@
             <button class="btn btn-sm btn-primary active-filter"
               onclick="setFilter('lost','all',this)">All</button>
             <button class="btn btn-sm btn-outline-secondary"
+<<<<<<< HEAD
               onclick="setFilter('lost','unclaimed',this)">Unclaimed</button>
             <button class="btn btn-sm btn-outline-secondary"
               onclick="setFilter('lost','pending',this)">Pending</button>
             <button class="btn btn-sm btn-outline-secondary"
               onclick="setFilter('lost','claimed',this)">Claimed</button>
+=======
+              onclick="setFilter('lost','pending',this)">Pending</button>
+            <button class="btn btn-sm btn-outline-secondary"
+              onclick="setFilter('lost','accepted',this)">Accepted</button>
+            <button class="btn btn-sm btn-outline-secondary"
+              onclick="setFilter('lost','rejected',this)">Rejected</button>
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
           </div>
           <div class="card border-0 shadow-sm rounded-3">
             <div class="card-body p-0">
@@ -389,10 +444,18 @@
                     <th>Item</th>
                     <th>Category</th>
                     <th>Location</th>
+<<<<<<< HEAD
                     <th>Date</th>
                     <th>Reporter</th>
                     <th>Status</th>
                     <th>Actions</th>
+=======
+                    <th>Reporter</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                    <!-- Actions column hidden from reporters via JS -->
+                    <th class="actions-col-header">Actions</th>
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
                   </tr>
                 </thead>
                 <tbody id="tbl-lost"></tbody>
@@ -436,10 +499,14 @@
                     <th>Date Found</th>
                     <th>Reporter</th>
                     <th>Status</th>
+<<<<<<< HEAD
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody id="tbl-found"></tbody>
+=======
+                    <th class="found-actions-col-header">Actions</th>
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
               </table>
             </div>
           </div>
@@ -454,8 +521,14 @@
           <div class="d-flex gap-2 mb-3">
             <input type="text" id="claims-search" name="claims-search"
               class="form-control" style="max-width:300px"
+<<<<<<< HEAD
               placeholder="Search claims...">
             <button class="btn btn-primary write-only"
+=======
+              placeholder="Search by item, reporter, location...">
+            <!-- Hidden from admin/staff via applyRoleVisibility -->
+            <button id="btn-new-claim" class="btn btn-primary"
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
               onclick="openModal('add-claim')">
               <i class="bi bi-plus-lg me-1"></i>New Claim
             </button>
@@ -465,10 +538,18 @@
               <table class="table table-hover mb-0">
                 <thead class="table-light">
                   <tr>
+<<<<<<< HEAD
                     <th class="ps-3">Claim ID</th>
                     <th>Item</th>
                     <th>Claimant</th>
                     <th>Contact</th>
+=======
+                    <th class="ps-3">ID</th>
+                    <th>Item</th>
+                    <th>Type</th>
+                    <th>Location</th>
+                    <th>Reporter</th>
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
                     <th>Date</th>
                     <th>Status</th>
                     <th>Actions</th>
@@ -537,7 +618,11 @@
         </div>
       </div>
 
+<<<<<<< HEAD
       <!-- REPORT ITEM FORM — action="#" method="POST" -->
+=======
+      <!-- REPORT ITEM FORM -->
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
       <form id="form-add-item" action="#" method="POST"
         onsubmit="event.preventDefault(); submitItem();">
         <div class="modal-form-body">
@@ -664,7 +749,10 @@
         </div>
       </div>
 
+<<<<<<< HEAD
       <!-- NEW CLAIM FORM — action="#" method="POST" -->
+=======
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
       <form id="form-add-claim" action="#" method="POST"
         onsubmit="event.preventDefault(); submitClaim();">
         <div class="modal-form-body">
@@ -730,7 +818,10 @@
         </div>
       </div>
 
+<<<<<<< HEAD
       <!-- ADD USER FORM — action="#" method="POST" -->
+=======
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
       <form id="form-add-user" action="#" method="POST"
         onsubmit="event.preventDefault(); submitUser();">
         <div class="modal-form-body">

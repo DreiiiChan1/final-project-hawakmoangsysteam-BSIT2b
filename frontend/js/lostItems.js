@@ -1,5 +1,5 @@
 // ══════════════════════════════════════════════
-//  CLFMS — script.js
+//  CLFMS — lostItems.js
 //  Connects the UI to the Express/MongoDB backend
 // ══════════════════════════════════════════════
 
@@ -12,16 +12,16 @@ const API_REPORTS   = 'http://localhost:5000/api/reports';
 
 // ── ACCOUNTS (demo users) ──────────────────────
 const ACCOUNTS = [
-  { email:'admin@lfms.com',   password:'admin123',  name:'Admin User',     role:'admin',    initials:'AU' },
-  { email:'mcruz@mail.com',   password:'staff123',  name:'Maria Cruz',     role:'staff',    initials:'MC' },
-  { email:'jsantos@mail.com', password:'report123', name:'Juan Santos',    role:'reporter', initials:'JS' },
+  { email:'admin@lfms.com',   password:'admin123',  name:'Admin User',  role:'admin',    initials:'AU' },
+  { email:'mcruz@mail.com',   password:'staff123',  name:'Maria Cruz',  role:'staff',    initials:'MC' },
+  { email:'jsantos@mail.com', password:'report123', name:'Juan Santos', role:'reporter', initials:'JS' },
 ];
 
-let currentUser  = null;
-let currentRole  = 'admin';
-let allItems     = [];
-let allClaims    = [];
-let allUsers     = [...ACCOUNTS];
+let currentUser     = null;
+let allItems        = [];   // all lost items from DB
+let _allItemsCache  = [];   // untouched cache for search restore
+let allClaims       = [];
+let allUsers        = [...ACCOUNTS];
 let currentItemType = 'lost';
 let allFound  = [];
 let allNotifs = [];
@@ -66,6 +66,7 @@ function togglePassSignup() {
 }
 
 // ── LOGIN ──────────────────────────────────────
+// Role is now detected automatically from the account — no tab needed.
 function doLogin() {
   const email  = document.getElementById('l-email').value.trim();
   const pass   = document.getElementById('l-pass').value;
@@ -153,18 +154,47 @@ function doLogout() {
 }
 
 // ── ROLE VISIBILITY ────────────────────────────
+// admin     → full access
+// staff     → full access (same as admin)
+// reporter  → can post items; cannot approve/reject/delete others' items
+//             Actions col in Lost: only own items get a "Mark Claimed" btn (via renderLostTable)
+//             Actions col in Found: fully hidden
+//             Actions col in Claims: visible but only own items get Mark Claimed
 function applyRoleVisibility(role) {
-  // admin-only elements
+  const isReporter   = role === 'reporter';
+  const isPrivileged = role === 'admin' || role === 'staff';
+
+  // admin-only elements — visible only to admin/staff
   document.querySelectorAll('.admin-only').forEach(el => {
-    el.style.display = (role === 'admin') ? '' : 'none';
+    el.style.display = isPrivileged ? '' : 'none';
   });
-  // write-only (admin + staff)
+
+  // write-only elements: reporters CAN post, so these stay visible for all
+  // (the class is now only used to hide privileged-only actions, not the post buttons)
   document.querySelectorAll('.write-only').forEach(el => {
-    el.style.display = (role === 'reporter') ? 'none' : '';
+    el.style.display = '';
   });
-  // readonly badge for reporters
+
+  // privileged-only elements (approve/reject/delete) — hidden from reporters
+  document.querySelectorAll('.privileged-only').forEach(el => {
+    el.style.display = isPrivileged ? '' : 'none';
+  });
+
+  // reporter-post elements — show to reporters too (already default visible)
   const badge = document.getElementById('readonly-badge');
-  if (badge) badge.style.display = (role === 'reporter') ? 'inline-block' : 'none';
+  if (badge) badge.style.display = 'none'; // reporter is no longer read-only
+
+  // Actions column header in lost items — always shown (reporter sees their own actions)
+  const actHeader = document.querySelector('.actions-col-header');
+  if (actHeader) actHeader.style.display = '';
+
+  // Actions column in Found Items — hidden from reporters entirely
+  const foundActHeader = document.querySelector('.found-actions-col-header');
+  if (foundActHeader) foundActHeader.style.display = isReporter ? 'none' : '';
+
+  // "New Claim" button — hidden from admin/staff
+  const newClaimBtn = document.getElementById('btn-new-claim');
+  if (newClaimBtn) newClaimBtn.style.display = isPrivileged ? 'none' : '';
 }
 
 // ── NAVIGATION ─────────────────────────────────
@@ -185,9 +215,10 @@ function navigateTo(page) {
   if (page === 'recent') renderRecentActivity();
 }
 
-// Wire up sidebar nav links
-document.querySelectorAll('.nav-link[data-page]').forEach(link => {
-  link.addEventListener('click', () => navigateTo(link.dataset.page));
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+    link.addEventListener('click', () => navigateTo(link.dataset.page));
+  });
 });
 
 // ── LOAD ALL DATA FROM API ─────────────────────
@@ -242,16 +273,20 @@ function renderDashActivity() {
     container.innerHTML = '<p class="text-muted p-3 small">No recent activity.</p>';
     return;
   }
-  container.innerHTML = recent.map(item => `
-    <div class="d-flex align-items-start gap-3 px-3 py-2 border-bottom">
-      <div class="activity-dot ${item.status==='lost'?'bg-danger':'bg-success'}"></div>
-      <div class="flex-grow-1">
-        <div style="font-size:0.85rem;font-weight:600;color:#0f172a;">${item.itemName}</div>
-        <div style="font-size:0.78rem;color:#64748b;">${item.location} · ${item.reportedBy}</div>
-      </div>
-      <span class="activity-time">${new Date(item.date).toLocaleDateString()}</span>
-    </div>
-  `).join('');
+  container.innerHTML = recent.map(item => {
+    const dotColor = item.status === 'accepted' ? 'bg-success'
+                   : item.status === 'rejected' ? 'bg-danger'
+                   : 'bg-warning';
+    return `
+      <div class="d-flex align-items-start gap-3 px-3 py-2 border-bottom">
+        <div class="activity-dot ${dotColor}"></div>
+        <div class="flex-grow-1">
+          <div style="font-size:0.85rem;font-weight:600;color:#0f172a;">${item.itemName}</div>
+          <div style="font-size:0.78rem;color:#64748b;">${item.location} · ${item.reportedBy}</div>
+        </div>
+        <span class="activity-time">${new Date(item.date).toLocaleDateString()}</span>
+      </div>`;
+  }).join('');
 }
 
 function renderDashRecent() {
@@ -263,7 +298,7 @@ function renderDashRecent() {
       <td class="ps-3" style="font-size:0.82rem;"><strong>${item.itemName}</strong><br>
         <small class="text-muted">${item.location}</small>
       </td>
-      <td><span class="badge ${item.status==='lost'?'bg-danger':'bg-success'}">${item.status}</span></td>
+      <td>${statusBadge(item.status)}</td>
       <td style="font-size:0.78rem;">${new Date(item.date).toLocaleDateString()}</td>
       <td><span class="badge bg-secondary" style="font-size:0.68rem;">#${item._id.slice(-4).toUpperCase()}</span></td>
     </tr>
@@ -316,41 +351,146 @@ function renderRecentActivity() {
 }
 
 // ── LOST ITEMS TABLE ───────────────────────────
-function renderLostTable() {
+// Status values: pending | accepted | rejected | claimed
+// Admin/Staff : full actions (Accept / Reject / Delete / Mark Claimed)
+// Reporter    : only sees "Mark Claimed" on their own items (when accepted)
+function renderLostTable(sourceItems) {
   const tbody = document.getElementById('tbl-lost');
   if (!tbody) return;
 
-  const items = allItems.filter(i => i.status === 'lost');
+  const isReporter   = currentUser?.role === 'reporter';
+  const isPrivileged = currentUser?.role === 'admin' || currentUser?.role === 'staff';
+
+  // Apply active filter + optional passed-in source (for search)
+  let items = sourceItems ? [...sourceItems] : [...allItems];
+  if (currentFilter.lost !== 'all') {
+    items = items.filter(i => i.status === currentFilter.lost);
+  }
 
   if (items.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No lost items found.</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-4">No lost items found.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = items.map(item => `
-    <tr>
-      <td class="ps-3"><span class="badge bg-secondary" style="font-size:0.7rem;">#${item._id.slice(-5).toUpperCase()}</span></td>
-      <td><strong>${item.itemName}</strong></td>
-      <td>${item.description}</td>
-      <td>${item.location}</td>
-      <td>${item.reportedBy}<br><small class="text-muted">${item.contactNo}</small></td>
-      <td>${new Date(item.date).toLocaleDateString()}</td>
-      <td>
-        <button class="btn btn-sm btn-success write-only" onclick="markFound('${item._id}')" title="Mark as Found">
-          <i class="bi bi-check-lg"></i>
-        </button>
-        <button class="btn btn-sm btn-danger ms-1 admin-only" onclick="deleteItem('${item._id}')" title="Delete">
-          <i class="bi bi-trash"></i>
-        </button>
-      </td>
-    </tr>
-  `).join('');
+  tbody.innerHTML = items.map(item => {
+    const isOwner = item.reportedBy === currentUser?.name;
+    let actionsCell = '<td></td>';
 
-  applyRoleVisibility(currentUser.role);
+    if (isPrivileged) {
+      actionsCell = `<td>
+        ${item.status === 'pending' ? `
+          <button class="btn btn-sm btn-success me-1" onclick="acceptLostItem('${item._id}')" title="Accept">
+            <i class="bi bi-check-lg"></i> Accept
+          </button>
+          <button class="btn btn-sm btn-danger" onclick="rejectLostItem('${item._id}')" title="Reject">
+            <i class="bi bi-x-lg"></i> Reject
+          </button>` : ''}
+        ${item.status === 'accepted' ? `
+          <button class="btn btn-sm btn-primary me-1" onclick="markItemClaimed('${item._id}','lost')" title="Mark Claimed">
+            <i class="bi bi-check2-all"></i> Claimed
+          </button>
+          <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteItem('${item._id}')" title="Delete">
+            <i class="bi bi-trash"></i>
+          </button>` : ''}
+        ${item.status === 'rejected' ? `
+          <button class="btn btn-sm btn-outline-secondary me-1" onclick="acceptLostItem('${item._id}')" title="Re-accept">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${item._id}')" title="Delete">
+            <i class="bi bi-trash"></i>
+          </button>` : ''}
+        ${item.status === 'claimed' ? `<span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span>` : ''}
+      </td>`;
+    } else if (isReporter && isOwner) {
+      actionsCell = `<td>
+        ${item.status === 'accepted' ? `
+          <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${item._id}','lost')" title="Mark as Claimed">
+            <i class="bi bi-check2-all"></i> Mark Claimed
+          </button>` : ''}
+        ${item.status === 'claimed' ? `<span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span>` : ''}
+        ${item.status === 'pending' ? `<span class="text-muted small">Awaiting review</span>` : ''}
+        ${item.status === 'rejected' ? `<span class="text-danger small">Rejected</span>` : ''}
+      </td>`;
+    } else {
+      actionsCell = `<td><span class="text-muted small">—</span></td>`;
+    }
+
+    return `
+      <tr>
+        <td class="ps-3"><span class="badge bg-secondary" style="font-size:0.7rem;">#${item._id.slice(-5).toUpperCase()}</span></td>
+        <td><strong>${item.itemName}</strong></td>
+        <td>${item.category || '-'}</td>
+        <td>${item.location}</td>
+        <td>${item.reportedBy}<br><small class="text-muted">${item.contactNo}</small></td>
+        <td>${new Date(item.date).toLocaleDateString()}</td>
+        <td>${statusBadge(item.status || 'pending')}</td>
+        ${actionsCell}
+      </tr>`;
+  }).join('');
+}
+
+// ── ACCEPT / REJECT LOST ITEM ──────────────────
+async function acceptLostItem(id) {
+  try {
+    const res = await fetch(`${API}/${id}`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ status: 'accepted' })
+    });
+    if (!res.ok) throw new Error();
+    showToast('Item accepted!', 'success');
+    await loadAllData();
+    renderLostTable();
+  } catch {
+    showToast('Error accepting item.', 'danger');
+  }
+}
+
+// ── MARK ITEM AS CLAIMED ───────────────────────
+// Called by the poster of an item OR admin/staff.
+// type = 'lost' | 'found'
+async function markItemClaimed(id, type) {
+  if (!confirm('Mark this item as claimed?')) return;
+  const endpoint = type === 'lost' ? `${API}/${id}` : `${API_FOUND}/${id}`;
+  try {
+    const res = await fetch(endpoint, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ status: 'claimed' })
+    });
+    if (!res.ok) throw new Error();
+    showToast('Item marked as claimed!', 'success');
+    await loadAllData();
+    if (type === 'lost')  renderLostTable();
+    else                  renderFoundTable();
+    renderClaimsTable();
+  } catch {
+    showToast('Error marking item as claimed.', 'danger');
+  }
+}
+
+// ── REJECT LOST ITEM ───────────────────────────
+async function rejectLostItem(id) {
+  if (!confirm('Reject this lost item report?')) return;
+  try {
+    const res = await fetch(`${API}/${id}`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ status: 'rejected' })
+    });
+    if (!res.ok) throw new Error();
+    showToast('Item rejected.', 'danger');
+    await loadAllData();
+    renderLostTable();
+  } catch {
+    showToast('Error rejecting item.', 'danger');
+  }
 }
 
 // ── FOUND ITEMS TABLE ──────────────────────────
-function renderFoundTable() {
+// Admin/Staff : Delete + Mark Claimed buttons visible
+// Reporter    : Actions column fully hidden
+function renderFoundTable(sourceItems) {
   const tbody = document.getElementById('tbl-found');
   if (!tbody) return;
 
@@ -389,12 +529,26 @@ function renderFoundTable() {
 }
 
 // ── CLAIMS TABLE ───────────────────────────────
-function renderClaimsTable() {
+// Shows ALL lost + found items combined.
+// Status column: claimed | pending | rejected (maps from item status)
+// Actions: "Mark Claimed" visible only to the item poster OR admin/staff
+// Admin/Staff: "New Claim" button is hidden (set in applyRoleVisibility)
+function renderClaimsTable(sourceItems) {
   const tbody = document.getElementById('tbl-claims');
   if (!tbody) return;
 
-  if (allClaims.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No claims submitted yet.</td></tr>';
+  const isPrivileged = currentUser?.role === 'admin' || currentUser?.role === 'staff';
+
+  // Merge lost + found with a type tag
+  let allItemsCombined = [
+    ...allItems.map(i => ({ ...i, _type: 'lost',  _displayLoc: i.location })),
+    ...allFound.map(i => ({ ...i, _type: 'found', _displayLoc: i.foundLocation }))
+  ];
+
+  if (sourceItems) allItemsCombined = sourceItems;
+
+  if (allItemsCombined.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">No items found.</td></tr>';
     return;
   }
 
@@ -488,7 +642,6 @@ function openModal(type, itemType) {
     currentItemType = itemType || 'lost';
     const isLost = currentItemType === 'lost';
 
-    // Update modal header style
     const header = document.getElementById('modal-item-header-lost');
     if (header) {
       header.className = isLost ? 'modal-item-header-lost' : 'modal-item-header-found';
@@ -498,17 +651,15 @@ function openModal(type, itemType) {
 
     const submitBtn = document.getElementById('btn-submit-item');
     if (submitBtn) {
-      submitBtn.className = isLost ? 'btn-submit-lost' : 'btn-submit-found';
+      submitBtn.className   = isLost ? 'btn-submit-lost' : 'btn-submit-found';
       submitBtn.textContent = isLost ? 'Submit Report' : 'Submit Found Item';
     }
 
-    // Clear fields
     ['fi-rep','fi-student-id','fi-name','fi-cat','fi-loc','fi-date','fi-time','fi-desc'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
 
-    // Pre-fill reporter name if logged in
     const repEl = document.getElementById('fi-rep');
     if (repEl && currentUser) repEl.value = currentUser.name;
 
@@ -516,7 +667,6 @@ function openModal(type, itemType) {
   }
 
   if (type === 'add-claim') {
-    // Populate items dropdown
     const select = document.getElementById('fc-item');
     select.innerHTML = allItems.map(i => `<option value="${i._id}">${i.itemName} (${i.status})</option>`).join('');
     ['fc-name','fc-contact','fc-proof'].forEach(id => {
@@ -598,22 +748,6 @@ async function submitItem() {
   }
 }
 
-// ── MARK AS FOUND ──────────────────────────────
-async function markFound(id) {
-  try {
-    await fetch(`${API}/${id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'found' })
-    });
-    showToast('Item marked as found!', 'success');
-    await loadAllData();
-    renderLostTable();
-  } catch (err) {
-    showToast('Error updating item.', 'danger');
-  }
-}
-
 // ── DELETE ITEM ────────────────────────────────
 async function deleteItem(id) {
   if (!confirm('Are you sure you want to delete this item?')) return;
@@ -622,7 +756,6 @@ async function deleteItem(id) {
     showToast('Item deleted.', 'success');
     await loadAllData();
     renderLostTable();
-    renderFoundTable();
   } catch (err) {
     showToast('Error deleting item.', 'danger');
   }
@@ -641,6 +774,7 @@ async function submitClaim() {
   }
 
   const item = allFound.find(i => i._id === itemId) || allItems.find(i => i._id === itemId);
+<<<<<<< HEAD
 
   try {
     const res = await fetch(API_CLAIMS, {
@@ -654,6 +788,8 @@ async function submitClaim() {
         proof
       })
     });
+=======
+>>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
 
     if (res.ok) {
       bootstrap.Modal.getInstance(document.getElementById('modal-add-claim')).hide();
@@ -727,9 +863,9 @@ async function removeUser(id) {
 
 // ── TOAST NOTIFICATIONS ────────────────────────
 function showToast(msg, type = 'success') {
-  const area = document.getElementById('toast-area');
+  const area   = document.getElementById('toast-area');
   const colors = { success: '#22c55e', danger: '#ef4444', info: '#3b82f6' };
-  const toast = document.createElement('div');
+  const toast  = document.createElement('div');
   toast.style.cssText = `
     background:${colors[type]||colors.info};color:#fff;padding:12px 18px;
     border-radius:10px;margin-top:8px;font-size:0.88rem;font-weight:500;
