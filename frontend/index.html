@@ -26,8 +26,6 @@
   </div>
 
   <div class="login-right">
-    <h2>Welcome back</h2>
-    <p class="sub">Sign in to access the system</p>
 
     <div class="role-tabs">
       <div class="role-tab active" data-role="admin" onclick="selectRole('admin',this)">
@@ -71,6 +69,119 @@
       Staff: mcruz@mail.com / staff123<br>
       Reporter: jsantos@mail.com / report123
     </div>
+
+    <!-- ── SIGN IN PANEL ── -->
+    <div id="panel-signin">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to access the system</p>
+
+      <form id="login-form" action="#" method="POST"
+        onsubmit="event.preventDefault(); doLogin();">
+
+        <div class="mb-3">
+          <label class="form-label" for="l-email">Email Address</label>
+          <input id="l-email" name="email" type="email"
+            class="form-control" placeholder="Enter your email"
+            autocomplete="username" required>
+        </div>
+
+        <div class="mb-1">
+          <label class="form-label" for="l-pass">Password</label>
+          <div class="position-relative">
+            <input id="l-pass" name="password" type="password"
+              class="form-control pe-5" placeholder="Enter your password"
+              autocomplete="current-password" required>
+            <button type="button"
+              class="btn btn-link position-absolute top-50 end-0
+              translate-middle-y me-1 p-1 text-secondary"
+              onclick="togglePass()"
+              style="font-size:1rem;line-height:1;border:none;background:none;">
+              <i class="bi bi-eye" id="pass-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-error" id="login-error">
+          <i class="bi bi-exclamation-circle me-1"></i>
+          <span id="login-error-msg">Invalid credentials.</span>
+        </div>
+
+        <button type="submit" class="btn-login mt-3">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+        </button>
+
+      </form>
+
+      <div class="login-hint">
+        <strong>Demo Credentials</strong><br>
+        Admin: admin@lfms.com / admin123<br>
+        Staff: mcruz@mail.com / staff123<br>
+        Reporter: jsantos@mail.com / report123
+      </div>
+
+      <p class="auth-switch-text">
+        Don't have an account?
+        <a href="#" onclick="switchAuthTab('signup'); return false;">Create one</a>
+      </p>
+    </div>
+
+    <!-- ── SIGN UP PANEL ── -->
+    <div id="panel-signup" style="display:none;">
+      <h2>Create account</h2>
+      <p class="sub">Join the Lost &amp; Found system</p>
+
+      <form id="signup-form" action="#" method="POST"
+        onsubmit="event.preventDefault(); doSignup();">
+
+        <div class="mb-3">
+          <label class="form-label" for="su-name">Full Name</label>
+          <input id="su-name" name="name" type="text"
+            class="form-control" placeholder="Enter your full name" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="su-email">Email Address</label>
+          <input id="su-email" name="email" type="email"
+            class="form-control" placeholder="Enter your email" required>
+        </div>
+
+        <div class="mb-1">
+          <label class="form-label" for="su-pass">Password</label>
+          <div class="position-relative">
+            <input id="su-pass" name="password" type="password"
+              class="form-control pe-5" placeholder="Create a password"
+              autocomplete="new-password" required>
+            <button type="button"
+              class="btn btn-link position-absolute top-50 end-0
+              translate-middle-y me-1 p-1 text-secondary"
+              onclick="togglePassSignup()"
+              style="font-size:1rem;line-height:1;border:none;background:none;">
+              <i class="bi bi-eye" id="su-pass-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="login-error" id="signup-error">
+          <i class="bi bi-exclamation-circle me-1"></i>
+          <span id="signup-error-msg">Something went wrong.</span>
+        </div>
+        <div class="login-success" id="signup-success" style="display:none;">
+          <i class="bi bi-check-circle me-1"></i>
+          <span id="signup-success-msg">Account created! You can now sign in.</span>
+        </div>
+
+        <button type="submit" class="btn-login mt-3">
+          <i class="bi bi-person-plus me-2"></i>Create Account
+        </button>
+
+      </form>
+
+      <p class="auth-switch-text">
+        Already have an account?
+        <a href="#" onclick="switchAuthTab('signin'); return false;">Sign in</a>
+      </p>
+    </div>
+
   </div>
 </div>
 
@@ -440,6 +551,7 @@
 <div class="notification" id="toast-area"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
 <script src="js/lostItems.js"></script>
 <script>
 // ── ACCOUNTS ──
