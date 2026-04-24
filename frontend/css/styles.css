@@ -177,41 +177,15 @@ body {
   margin-bottom: 1.8rem;
 }
 
-/* Auth toggle (Sign In / Sign Up) */
-.auth-toggle {
+/* Role tabs */
+.role-tabs {
   display: flex;
-  gap: 0;
-  margin-bottom: 1.8rem;
+  gap: 6px;
+  margin-bottom: 1.5rem;
   background: var(--bg);
   border-radius: 10px;
   padding: 4px;
   border: 1px solid var(--border);
-}
-.auth-toggle-btn {
-  flex: 1;
-  padding: 9px 12px;
-  border-radius: 7px;
-  border: none;
-  background: transparent;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--slate);
-  cursor: pointer;
-  text-align: center;
-  transition: all 0.18s;
-  font-family: 'Inter', sans-serif;
-  letter-spacing: 0.01em;
-}
-.auth-toggle-btn.active {
-  background: var(--orange);
-  color: #fff;
-  box-shadow: 0 3px 10px rgba(249,115,22,0.30);
-}
-.auth-toggle-btn:not(.active):hover { background: var(--white); color: var(--navy); }
-
-/* Role tabs (kept for JS compat but hidden) */
-.role-tabs {
-  display: none;
 }
 .role-tab {
   flex: 1;
@@ -234,34 +208,6 @@ body {
   box-shadow: 0 3px 10px rgba(249,115,22,0.30);
 }
 .role-tab:not(.active):hover { background: var(--white); color: var(--navy); }
-
-/* Auth switch link */
-.auth-switch-text {
-  text-align: center;
-  font-size: 0.82rem;
-  color: var(--slate);
-  margin-top: 1.2rem;
-}
-.auth-switch-text a {
-  color: var(--orange);
-  font-weight: 600;
-  text-decoration: none;
-}
-.auth-switch-text a:hover { text-decoration: underline; }
-
-/* Success message */
-.login-success {
-  display: flex;
-  align-items: center;
-  background: var(--success-bg);
-  border: 1px solid var(--success-b);
-  color: var(--success);
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 0.82rem;
-  font-weight: 500;
-  margin-top: 0.75rem;
-}
 
 /* Form fields */
 .form-label {
