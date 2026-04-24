@@ -15,13 +15,19 @@ app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Routes
-const lostItemRoutes = require('./routes/lostItemRoutes');
-const userRoutes     = require('./routes/userRoutes');
-const claimRoutes    = require('./routes/claimRoutes');
+const lostItemRoutes     = require('./routes/lostItemRoutes');
+const foundItemRoutes    = require('./routes/foundItemRoutes');
+const userRoutes         = require('./routes/userRoutes');
+const claimRoutes        = require('./routes/claimRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const reportRoutes       = require('./routes/reportRoutes');
 
-app.use('/api/lostItems', lostItemRoutes);
-app.use('/api/users',     userRoutes);
-app.use('/api/claims',    claimRoutes);
+app.use('/api/lostItems',     lostItemRoutes);
+app.use('/api/foundItems',    foundItemRoutes);
+app.use('/api/users',         userRoutes);
+app.use('/api/claims',        claimRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/reports',       reportRoutes);
 
 // Test route
 app.get('/', (req, res) => {
