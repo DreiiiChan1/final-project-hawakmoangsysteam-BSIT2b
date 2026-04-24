@@ -3,14 +3,15 @@
 //  Connects the UI to the Express/MongoDB backend
 // ══════════════════════════════════════════════
 
-const API           = 'http://localhost:5000/api/lostItems';
-const API_FOUND     = 'http://localhost:5000/api/foundItems';
-const API_USERS     = 'http://localhost:5000/api/users';
-const API_CLAIMS    = 'http://localhost:5000/api/claims';
-const API_NOTIFS    = 'http://localhost:5000/api/notifications';
-const API_REPORTS   = 'http://localhost:5000/api/reports';
+const BASE_URL      = 'http://localhost:5000';
+const API           = `${BASE_URL}/api/lostItems`;
+const API_FOUND     = `${BASE_URL}/api/foundItems`;
+const API_USERS     = `${BASE_URL}/api/users`;
+const API_CLAIMS    = `${BASE_URL}/api/claims`;
+const API_NOTIFS    = `${BASE_URL}/api/notifications`;
+const API_REPORTS   = `${BASE_URL}/api/reports`;
 
-// ── ACCOUNTS (demo users) ──────────────────────
+// ── ACCOUNTS (demo users — remove in production) ──
 const ACCOUNTS = [
   { email:'admin@lfms.com',   password:'admin123',  name:'Admin User',  role:'admin',    initials:'AU' },
   { email:'mcruz@mail.com',   password:'staff123',  name:'Maria Cruz',  role:'staff',    initials:'MC' },
@@ -23,39 +24,15 @@ let _allItemsCache  = [];   // untouched cache for search restore
 let allClaims       = [];
 let allUsers        = [...ACCOUNTS];
 let currentItemType = 'lost';
-let allFound  = [];
-let allNotifs = [];
-
-
-// ── AUTH TAB SWITCHING ──────────────────────────
-function switchAuthTab(tab) {
-  const isSignin = tab === 'signin';
-  document.getElementById('panel-signin').style.display = isSignin ? '' : 'none';
-  document.getElementById('panel-signup').style.display = isSignin ? 'none' : '';
-  document.getElementById('tab-signin').classList.toggle('active', isSignin);
-  document.getElementById('tab-signup').classList.toggle('active', !isSignin);
-  // Clear errors/success when switching
-  document.getElementById('login-error').style.display  = 'none';
-  document.getElementById('signup-error').style.display = 'none';
-  document.getElementById('signup-success').style.display = 'none';
-}
+let allFound        = [];
+let allNotifs       = [];
+let lostFilter      = 'all';
+let foundFilter     = 'all';
 
 // ── TOGGLE PASSWORD VISIBILITY ─────────────────
 function togglePass() {
   const inp = document.getElementById('l-pass');
   const eye = document.getElementById('pass-eye');
-  if (inp.type === 'password') {
-    inp.type = 'text';
-    eye.className = 'bi bi-eye-slash';
-  } else {
-    inp.type = 'password';
-    eye.className = 'bi bi-eye';
-  }
-}
-
-function togglePassSignup() {
-  const inp = document.getElementById('su-pass');
-  const eye = document.getElementById('su-pass-eye');
   if (inp.type === 'password') {
     inp.type = 'text';
     eye.className = 'bi bi-eye-slash';
@@ -73,7 +50,6 @@ function doLogin() {
   const errEl  = document.getElementById('login-error');
   const errMsg = document.getElementById('login-error-msg');
 
-  // Match against any role (no role tab needed)
   const user = ACCOUNTS.find(a => a.email === email && a.password === pass);
 
   if (!user) {
@@ -97,52 +73,6 @@ function doLogin() {
   navigateTo('dashboard');
 }
 
-// ── SIGN UP ────────────────────────────────────
-function doSignup() {
-  const name    = document.getElementById('su-name').value.trim();
-  const email   = document.getElementById('su-email').value.trim();
-  const pass    = document.getElementById('su-pass').value;
-  const errEl   = document.getElementById('signup-error');
-  const errMsg  = document.getElementById('signup-error-msg');
-  const succEl  = document.getElementById('signup-success');
-  const succMsg = document.getElementById('signup-success-msg');
-
-  errEl.style.display  = 'none';
-  succEl.style.display = 'none';
-
-  if (!name || !email || !pass) {
-    errEl.style.display = 'block';
-    errMsg.textContent  = 'Please fill in all fields.';
-    return;
-  }
-  if (pass.length < 6) {
-    errEl.style.display = 'block';
-    errMsg.textContent  = 'Password must be at least 6 characters.';
-    return;
-  }
-  if (ACCOUNTS.find(a => a.email === email)) {
-    errEl.style.display = 'block';
-    errMsg.textContent  = 'An account with that email already exists.';
-    return;
-  }
-
-  // Build initials from name
-  const parts    = name.trim().split(' ');
-  const initials = (parts[0][0] + (parts[1] ? parts[1][0] : '')).toUpperCase();
-
-  // New users default to 'reporter' role
-  const newUser = { email, password: pass, name, role: 'reporter', initials };
-  ACCOUNTS.push(newUser);
-  allUsers.push(newUser);
-
-  succEl.style.display = 'block';
-  succMsg.textContent  = 'Account created! You can now sign in.';
-
-  // Clear form & switch to sign in after a moment
-  document.getElementById('signup-form').reset();
-  setTimeout(() => switchAuthTab('signin'), 1800);
-}
-
 // ── LOGOUT ─────────────────────────────────────
 function doLogout() {
   currentUser = null;
@@ -150,7 +80,6 @@ function doLogout() {
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('l-email').value = '';
   document.getElementById('l-pass').value  = '';
-  switchAuthTab('signin');
 }
 
 // ── ROLE VISIBILITY ────────────────────────────
@@ -208,10 +137,10 @@ function navigateTo(page) {
   const navEl = document.querySelector(`.nav-link[data-page="${page}"]`);
   if (navEl) navEl.classList.add('active');
 
-  if (page === 'lost')    renderLostTable();
-  if (page === 'found')   renderFoundTable();
-  if (page === 'claims')  renderClaimsTable();
-  if (page === 'users')   renderUsersTable();
+  if (page === 'lost')   renderLostTable();
+  if (page === 'found')  renderFoundTable();
+  if (page === 'claims') renderClaimsTable();
+  if (page === 'users')  renderUsersTable();
   if (page === 'recent') renderRecentActivity();
 }
 
@@ -231,10 +160,11 @@ async function loadAllData() {
       fetch(API_NOTIFS)
     ]);
 
-    allItems  = await lostRes.json();
-    allFound  = await foundRes.json();
-    allClaims = await claimRes.json();
-    allNotifs = await notifRes.json();
+    allItems        = await lostRes.json();
+    _allItemsCache  = [...allItems];   // keep an untouched copy for search
+    allFound        = await foundRes.json();
+    allClaims       = await claimRes.json();
+    allNotifs       = await notifRes.json();
 
     updateDashboard();
     updateNavBadges();
@@ -246,20 +176,20 @@ async function loadAllData() {
 
 // ── DASHBOARD ──────────────────────────────────
 function updateDashboard() {
-  const lost    = allItems.filter(i => i.status === 'lost').length;
-  const found   = allFound.filter(i => i.status === 'unclaimed').length;
-  const claimed = allClaims.length;
-  const total   = allItems.length + allFound.length;
+  const lostCount   = allItems.filter(i => i.status === 'pending').length;
+  const foundCount  = allFound.filter(i => i.status === 'unclaimed').length;
+  const claimCount  = allClaims.length;
+  const total       = allItems.length + allFound.length;
 
-  setEl('m-lost',      lost);
-  setEl('m-found',     found);
-  setEl('m-pending',   lost);
-  setEl('m-unclaimed', claimed);
+  setEl('m-lost',      allItems.length);
+  setEl('m-found',     foundCount);
+  setEl('m-pending',   lostCount);
+  setEl('m-unclaimed', claimCount);
 
   setEl('m-lost-sub',    `${total} total items`);
   setEl('m-found-sub',   `${allFound.length} found items`);
-  setEl('m-pending-sub', `${lost} unresolved`);
-  setEl('m-claim-sub',   `${claimed} claims`);
+  setEl('m-pending-sub', `${lostCount} unresolved`);
+  setEl('m-claim-sub',   `${claimCount} claims`);
 
   renderDashActivity();
   renderDashRecent();
@@ -311,10 +241,42 @@ function setEl(id, val) {
 }
 
 function updateNavBadges() {
-  setEl('nb-lost',     allItems.filter(i => i.status === 'lost').length);
+  setEl('nb-lost',     allItems.filter(i => i.status === 'pending').length);
   setEl('nb-found',    allFound.filter(i => i.status === 'unclaimed').length);
   setEl('nb-claims',   allClaims.length);
   setEl('nb-activity', allNotifs.filter(n => !n.isRead).length);
+}
+
+// ── STATUS BADGE HELPER ────────────────────────
+// Shared by all tables — returns a coloured badge for any status value.
+function statusBadge(status) {
+  const map = {
+    pending:   'bg-warning text-dark',
+    accepted:  'bg-success',
+    rejected:  'bg-danger',
+    lost:      'bg-danger',
+    found:     'bg-success',
+    unclaimed: 'bg-warning text-dark',
+    claimed:   'bg-success',
+    approved:  'bg-success',
+  };
+  const cls = map[status] || 'bg-secondary';
+  return `<span class="badge ${cls}">${status}</span>`;
+}
+
+// ── FILTER ─────────────────────────────────────
+let currentFilter = { lost: 'all', found: 'all' };
+
+function setFilter(table, status, btn) {
+  currentFilter[table] = status;
+  document.querySelectorAll(`#${table}-filters .btn`).forEach(b => {
+    b.classList.remove('active-filter', 'btn-primary');
+    b.classList.add('btn-outline-secondary');
+  });
+  btn.classList.add('active-filter', 'btn-primary');
+  btn.classList.remove('btn-outline-secondary');
+  if (table === 'lost')  renderLostTable();
+  if (table === 'found') renderFoundTable();
 }
 
 // ── RECENT ACTIVITY ────────────────────────────
@@ -328,9 +290,9 @@ function renderRecentActivity() {
   }
 
   container.innerHTML = allNotifs.map(n => `
-    <div class="d-flex align-items-start gap-3 px-3 py-2 border-bottom 
+    <div class="d-flex align-items-start gap-3 px-3 py-2 border-bottom
       ${n.isRead ? '' : 'bg-light'}">
-      <div class="activity-dot mt-1 
+      <div class="activity-dot mt-1
         ${n.type==='lost'?'bg-danger':n.type==='found'?'bg-success':'bg-primary'}">
       </div>
       <div class="flex-grow-1">
@@ -342,7 +304,7 @@ function renderRecentActivity() {
         </div>
       </div>
       ${!n.isRead ? `
-        <button class="btn btn-sm btn-outline-secondary" 
+        <button class="btn btn-sm btn-outline-secondary"
           onclick="markNotifRead('${n._id}')">
           Mark read
         </button>` : ''}
@@ -494,36 +456,63 @@ function renderFoundTable(sourceItems) {
   const tbody = document.getElementById('tbl-found');
   if (!tbody) return;
 
-  if (allFound.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">No found items yet.</td></tr>';
+  const isReporter   = currentUser?.role === 'reporter';
+  const isPrivileged = currentUser?.role === 'admin' || currentUser?.role === 'staff';
+
+  let items = sourceItems ? [...sourceItems] : [...allFound];
+  if (currentFilter.found !== 'all') {
+    items = items.filter(i => i.status === currentFilter.found);
+  }
+
+  if (items.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${isReporter ? 7 : 8}" class="text-center text-muted py-4">No found items yet.</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = allFound.map(item => `
-    <tr>
-      <td class="ps-3">
-        <span class="badge bg-secondary" style="font-size:0.7rem;">
-          #${item._id.slice(-5).toUpperCase()}
-        </span>
-      </td>
-      <td><strong>${item.itemName}</strong></td>
-      <td>${item.category || '-'}</td>
-      <td>${item.foundLocation}</td>
-      <td>${new Date(item.dateFound).toLocaleDateString()}</td>
-      <td>${item.reportedBy}<br>
-        <small class="text-muted">${item.contactNo}</small>
-      </td>
-      <td>
-        <span class="badge ${item.status === 'unclaimed' ? 'bg-warning text-dark' : 'bg-success'}">
-          ${item.status}
-        </span>
-        <button class="btn btn-sm btn-danger ms-2 admin-only" 
-          onclick="deleteFoundItem('${item._id}')" title="Delete">
+  tbody.innerHTML = items.map(item => {
+    const isOwner = item.reportedBy === currentUser?.name;
+    let actionsCell = '';
+
+    if (!isReporter) {
+      actionsCell = `<td>
+        ${item.status !== 'claimed' ? `
+          <button class="btn btn-sm btn-primary me-1" onclick="markItemClaimed('${item._id}','found')" title="Mark Claimed">
+            <i class="bi bi-check2-all"></i> Claimed
+          </button>` : `<span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span>`}
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteFoundItem('${item._id}')" title="Delete">
           <i class="bi bi-trash"></i>
         </button>
-      </td>
-    </tr>
-  `).join('');
+      </td>`;
+    } else if (isOwner && item.status !== 'claimed') {
+      // Reporter who posted can also mark it claimed
+      actionsCell = `<td>
+        <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${item._id}','found')" title="Mark Claimed">
+          <i class="bi bi-check2-all"></i> Mark Claimed
+        </button>
+      </td>`;
+    } else if (isOwner && item.status === 'claimed') {
+      actionsCell = `<td><span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span></td>`;
+    }
+    // reporters who didn't post: no actions cell rendered (col hidden)
+
+    return `
+      <tr>
+        <td class="ps-3">
+          <span class="badge bg-secondary" style="font-size:0.7rem;">
+            #${item._id.slice(-5).toUpperCase()}
+          </span>
+        </td>
+        <td><strong>${item.itemName}</strong></td>
+        <td>${item.category || '-'}</td>
+        <td>${item.foundLocation}</td>
+        <td>${new Date(item.dateFound).toLocaleDateString()}</td>
+        <td>${item.reportedBy}<br>
+          <small class="text-muted">${item.contactNo}</small>
+        </td>
+        <td>${statusBadge(item.status)}</td>
+        ${actionsCell}
+      </tr>`;
+  }).join('');
 
   applyRoleVisibility(currentUser.role);
 }
@@ -552,44 +541,101 @@ function renderClaimsTable(sourceItems) {
     return;
   }
 
-  tbody.innerHTML = allClaims.map(c => `
-    <tr>
-      <td class="ps-3">
-        <span class="badge bg-secondary" style="font-size:0.7rem;">
-          #${c._id.slice(-5).toUpperCase()}
-        </span>
-      </td>
-      <td>${c.itemName}</td>
-      <td>${c.claimantName}</td>
-      <td>${c.contact}</td>
-      <td>${new Date(c.createdAt).toLocaleDateString()}</td>
-      <td>
-        <span class="badge ${
-          c.status === 'approved' ? 'bg-success' :
-          c.status === 'rejected' ? 'bg-danger' :
-          'bg-warning text-dark'
-        }">${c.status}</span>
-      </td>
-      <td>
-        ${c.status === 'pending' ? `
-          <button class="btn btn-sm btn-success write-only" onclick="approveClaim('${c._id}')">Approve</button>
-          <button class="btn btn-sm btn-danger ms-1 write-only" onclick="rejectClaim('${c._id}')">Reject</button>
-        ` : ''}
-      </td>
-    </tr>
-  `).join('');
+  tbody.innerHTML = allItemsCombined.map(item => {
+    const isOwner = item.reportedBy === currentUser?.name;
+    const canAct  = isPrivileged || isOwner;
 
-  applyRoleVisibility(currentUser.role);
+    // Determine display status for the claims page
+    // lost items: pending/accepted/rejected/claimed
+    // found items: unclaimed/claimed
+    let claimStatus = item.status;
+    if (item._type === 'found' && claimStatus === 'unclaimed') claimStatus = 'pending';
+
+    let actionsCell = `<td><span class="text-muted small">—</span></td>`;
+    if (canAct) {
+      if (claimStatus !== 'claimed' && claimStatus !== 'rejected') {
+        actionsCell = `<td>
+          <button class="btn btn-sm btn-primary me-1"
+            onclick="markItemClaimed('${item._id}','${item._type}')"
+            title="Mark as Claimed">
+            <i class="bi bi-check2-all"></i> Mark Claimed
+          </button>
+          ${isPrivileged ? `
+          <button class="btn btn-sm btn-outline-danger"
+            onclick="rejectClaimedItem('${item._id}','${item._type}')"
+            title="Reject">
+            <i class="bi bi-x-lg"></i> Reject
+          </button>` : ''}
+        </td>`;
+      } else if (claimStatus === 'claimed') {
+        actionsCell = `<td><span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span></td>`;
+      } else if (claimStatus === 'rejected' && isPrivileged) {
+        actionsCell = `<td>
+          <button class="btn btn-sm btn-outline-secondary"
+            onclick="markItemClaimed('${item._id}','${item._type}')"
+            title="Re-open">
+            <i class="bi bi-arrow-counterclockwise"></i>
+          </button>
+        </td>`;
+      }
+    }
+
+    return `
+      <tr>
+        <td class="ps-3">
+          <span class="badge bg-secondary" style="font-size:0.7rem;">
+            #${item._id.slice(-5).toUpperCase()}
+          </span>
+        </td>
+        <td><strong>${item.itemName}</strong></td>
+        <td>
+          <span class="badge ${item._type === 'lost' ? 'bg-danger' : 'bg-success'}">
+            ${item._type}
+          </span>
+        </td>
+        <td>${item._displayLoc || '-'}</td>
+        <td>${item.reportedBy}<br>
+          <small class="text-muted">${item.contactNo || ''}</small>
+        </td>
+        <td>${new Date(item.date || item.dateFound).toLocaleDateString()}</td>
+        <td>${statusBadge(claimStatus)}</td>
+        ${actionsCell}
+      </tr>`;
+  }).join('');
 }
 
+// ── REJECT CLAIMED ITEM (admin/staff only) ─────
+async function rejectClaimedItem(id, type) {
+  if (!confirm('Reject this item claim?')) return;
+  const endpoint = type === 'lost' ? `${API}/${id}` : `${API_FOUND}/${id}`;
+  try {
+    const res = await fetch(endpoint, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ status: 'rejected' })
+    });
+    if (!res.ok) throw new Error();
+    showToast('Claim rejected.', 'danger');
+    await loadAllData();
+    renderClaimsTable();
+  } catch {
+    showToast('Error rejecting claim.', 'danger');
+  }
+}
+
+
+
 // ── USERS TABLE ────────────────────────────────
-async function renderUsersTable() {
+async function renderUsersTable(sourceUsers) {
   const tbody = document.getElementById('tbl-users');
   if (!tbody) return;
 
   try {
-    const res   = await fetch(API_USERS);
-    const users = await res.json();
+    let users = sourceUsers;
+    if (!users) {
+      const res = await fetch(API_USERS);
+      users = await res.json();
+    }
 
     tbody.innerHTML = users.map(u => `
       <tr>
@@ -606,10 +652,13 @@ async function renderUsersTable() {
         </td>
         <td>${u.email}</td>
         <td>
-          <span class="badge ${
-            u.role==='admin'?'bg-danger':
-            u.role==='staff'?'bg-primary':'bg-secondary'
-          }">${u.role}</span>
+          <select class="form-select form-select-sm"
+            style="width:auto;display:inline-block;"
+            onchange="changeUserRole('${u._id}', this.value)">
+            <option value="reporter" ${u.role==='reporter'?'selected':''}>Reporter</option>
+            <option value="staff"    ${u.role==='staff'   ?'selected':''}>Staff</option>
+            <option value="admin"    ${u.role==='admin'   ?'selected':''}>Admin</option>
+          </select>
         </td>
         <td>${new Date(u.createdAt).toLocaleDateString()}</td>
         <td>
@@ -624,17 +673,109 @@ async function renderUsersTable() {
   }
 }
 
-// ── SEARCH (top bar) ───────────────────────────
-document.querySelector('.search-pill input').addEventListener('input', function() {
-  const q = this.value.toLowerCase();
-  const filtered = allItems.filter(i =>
-    i.itemName.toLowerCase().includes(q) ||
-    i.location.toLowerCase().includes(q) ||
-    i.reportedBy.toLowerCase().includes(q)
-  );
-  allItems = filtered.length > 0 || q === '' ? filtered : allItems;
-  if (q === '') loadAllData();
+// ── CHANGE USER ROLE ────────────────────────────
+async function changeUserRole(id, newRole) {
+  try {
+    const res = await fetch(`${API_USERS}/${id}`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ role: newRole })
+    });
+    if (!res.ok) throw new Error();
+    showToast(`Role updated to ${newRole}.`, 'success');
+    renderUsersTable();
+  } catch {
+    showToast('Error updating role.', 'danger');
+  }
+}
+
+
+// ── SEARCH BARS ────────────────────────────────
+// Global top-bar search (searches lost items by default on lost page,
+// or whatever the current active page is)
+document.addEventListener('DOMContentLoaded', () => {
+  // Global search (top bar) — searches lost items
+  const globalSearch = document.getElementById('global-search');
+  if (globalSearch) {
+    globalSearch.addEventListener('input', function() {
+      const q = this.value.toLowerCase().trim();
+      const filtered = q === '' ? _allItemsCache : _allItemsCache.filter(i =>
+        i.itemName.toLowerCase().includes(q) ||
+        i.location.toLowerCase().includes(q) ||
+        i.reportedBy.toLowerCase().includes(q)
+      );
+      renderLostTable(filtered);
+    });
+  }
+
+  // Lost items page search
+  const lostSearch = document.getElementById('lost-search');
+  if (lostSearch) {
+    lostSearch.addEventListener('input', function() {
+      const q = this.value.toLowerCase().trim();
+      const filtered = q === '' ? _allItemsCache : _allItemsCache.filter(i =>
+        i.itemName.toLowerCase().includes(q) ||
+        i.location.toLowerCase().includes(q) ||
+        i.reportedBy.toLowerCase().includes(q) ||
+        (i.category || '').toLowerCase().includes(q)
+      );
+      renderLostTable(filtered);
+    });
+  }
+
+  // Found items page search
+  const foundSearch = document.getElementById('found-search');
+  if (foundSearch) {
+    foundSearch.addEventListener('input', function() {
+      const q = this.value.toLowerCase().trim();
+      const filtered = q === '' ? [...allFound] : allFound.filter(i =>
+        i.itemName.toLowerCase().includes(q) ||
+        (i.foundLocation || '').toLowerCase().includes(q) ||
+        i.reportedBy.toLowerCase().includes(q) ||
+        (i.category || '').toLowerCase().includes(q)
+      );
+      renderFoundTable(filtered);
+    });
+  }
+
+  // Claims page search — searches across merged lost+found
+  const claimsSearch = document.getElementById('claims-search');
+  if (claimsSearch) {
+    claimsSearch.addEventListener('input', function() {
+      const q = this.value.toLowerCase().trim();
+      const combined = [
+        ...allItems.map(i => ({ ...i, _type: 'lost',  _displayLoc: i.location })),
+        ...allFound.map(i => ({ ...i, _type: 'found', _displayLoc: i.foundLocation }))
+      ];
+      const filtered = q === '' ? combined : combined.filter(i =>
+        i.itemName.toLowerCase().includes(q) ||
+        (i._displayLoc || '').toLowerCase().includes(q) ||
+        i.reportedBy.toLowerCase().includes(q) ||
+        i._type.includes(q)
+      );
+      renderClaimsTable(filtered);
+    });
+  }
+
+  // Users page search
+  const usersSearch = document.getElementById('users-search');
+  if (usersSearch) {
+    usersSearch.addEventListener('input', async function() {
+      const q = this.value.toLowerCase().trim();
+      try {
+        const res   = await fetch(API_USERS);
+        const users = await res.json();
+        const filtered = q === '' ? users : users.filter(u =>
+          u.name.toLowerCase().includes(q) ||
+          u.email.toLowerCase().includes(q) ||
+          u.role.toLowerCase().includes(q)
+        );
+        renderUsersTable(filtered);
+      } catch { /* silent */ }
+    });
+  }
 });
+
 
 // ── OPEN MODAL ─────────────────────────────────
 function openModal(type, itemType) {
@@ -700,12 +841,12 @@ async function submitItem() {
     return;
   }
 
-  let endpoint = API;
-  let body     = {};
+  let endpoint, body;
 
   if (currentItemType === 'lost') {
     endpoint = API;
-    body = { itemName, category, description, location, reportedBy, contactNo, status: 'lost' };
+    // New lost items start as 'pending' — awaiting admin/staff review
+    body = { itemName, category, description, location, reportedBy, contactNo, status: 'pending' };
   } else {
     endpoint = API_FOUND;
     body = {
@@ -725,13 +866,12 @@ async function submitItem() {
     });
 
     if (res.ok) {
-      // Auto-create notification
       await fetch(API_NOTIFS, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message:  `New ${currentItemType} item reported: ${itemName} at ${location}`,
-          type:     currentItemType,
+          message: `New ${currentItemType} item reported: ${itemName} at ${location}`,
+          type:    currentItemType,
         })
       });
 
@@ -774,7 +914,6 @@ async function submitClaim() {
   }
 
   const item = allFound.find(i => i._id === itemId) || allItems.find(i => i._id === itemId);
-<<<<<<< HEAD
 
   try {
     const res = await fetch(API_CLAIMS, {
@@ -788,8 +927,6 @@ async function submitClaim() {
         proof
       })
     });
-=======
->>>>>>> 3a1feaf3ccc626312adfbd08316bb7364de060de
 
     if (res.ok) {
       bootstrap.Modal.getInstance(document.getElementById('modal-add-claim')).hide();
@@ -804,26 +941,36 @@ async function submitClaim() {
 }
 
 async function approveClaim(id) {
-  await fetch(`${API_CLAIMS}/${id}`, {
-    method:  'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ status: 'approved' })
-  });
-  showToast('Claim approved!', 'success');
-  await loadAllData();
-  renderClaimsTable();
+  try {
+    const res = await fetch(`${API_CLAIMS}/${id}`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ status: 'approved' })
+    });
+    if (!res.ok) throw new Error();
+    showToast('Claim approved!', 'success');
+    await loadAllData();
+    renderClaimsTable();
+  } catch {
+    showToast('Error approving claim.', 'danger');
+  }
 }
 
 async function rejectClaim(id) {
   if (!confirm('Reject this claim?')) return;
-  await fetch(`${API_CLAIMS}/${id}`, {
-    method:  'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ status: 'rejected' })
-  });
-  showToast('Claim rejected.', 'danger');
-  await loadAllData();
-  renderClaimsTable();
+  try {
+    const res = await fetch(`${API_CLAIMS}/${id}`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ status: 'rejected' })
+    });
+    if (!res.ok) throw new Error();
+    showToast('Claim rejected.', 'danger');
+    await loadAllData();
+    renderClaimsTable();
+  } catch {
+    showToast('Error rejecting claim.', 'danger');
+  }
 }
 
 // ── SUBMIT USER ────────────────────────────────
@@ -831,34 +978,42 @@ async function submitUser() {
   const name     = document.getElementById('fu-name').value.trim();
   const email    = document.getElementById('fu-email').value.trim();
   const role     = document.getElementById('fu-role').value.toLowerCase();
-  const password = name.toLowerCase().replace(' ', '') + '123';
+  const password = name.toLowerCase().replace(/\s+/g, '') + '123';
 
   if (!name || !email) {
     showToast('Please fill in all fields.', 'danger');
     return;
   }
 
-  const res = await fetch(API_USERS, {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ name, email, password, role })
-  });
+  try {
+    const res = await fetch(API_USERS, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ name, email, password, role })
+    });
 
-  if (res.ok) {
-    bootstrap.Modal.getInstance(document.getElementById('modal-add-user')).hide();
-    showToast(`User added! Default password: ${password}`, 'success');
-    renderUsersTable();
-  } else {
-    const err = await res.json();
-    showToast(err.message || 'Failed to add user.', 'danger');
+    if (res.ok) {
+      bootstrap.Modal.getInstance(document.getElementById('modal-add-user')).hide();
+      showToast(`User added! Default password: ${password}`, 'success');
+      renderUsersTable();
+    } else {
+      const err = await res.json();
+      showToast(err.message || 'Failed to add user.', 'danger');
+    }
+  } catch {
+    showToast('Server error.', 'danger');
   }
 }
 
 async function removeUser(id) {
   if (!confirm('Remove this user?')) return;
-  await fetch(`${API_USERS}/${id}`, { method: 'DELETE' });
-  showToast('User removed.', 'success');
-  renderUsersTable();
+  try {
+    await fetch(`${API_USERS}/${id}`, { method: 'DELETE' });
+    showToast('User removed.', 'success');
+    renderUsersTable();
+  } catch {
+    showToast('Error removing user.', 'danger');
+  }
 }
 
 // ── TOAST NOTIFICATIONS ────────────────────────
@@ -902,11 +1057,15 @@ async function deleteFoundItem(id) {
 }
 
 async function markNotifRead(id) {
-  await fetch(`${API_NOTIFS}/${id}`, {
-    method:  'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body:    JSON.stringify({ isRead: true })
-  });
-  await loadAllData();
-  renderRecentActivity();
+  try {
+    await fetch(`${API_NOTIFS}/${id}`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ isRead: true })
+    });
+    await loadAllData();
+    renderRecentActivity();
+  } catch {
+    showToast('Error marking notification.', 'danger');
+  }
 }
