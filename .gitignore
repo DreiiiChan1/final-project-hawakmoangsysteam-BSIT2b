@@ -13,3 +13,14 @@ backend/.env
 # OS files
 .DS_Store
 Thumbs.db
+
+# Add .vscode to .gitignore
+echo .vscode/ >> .gitignore
+
+# Remove it from git tracking
+git rm -r --cached .vscode/
+
+# Commit the fix
+git add .gitignore
+git commit -m "remove .vscode from tracking"
+git push origin main
