@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications - Lost &amp; Found Management System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/css/styles.css">
+  <link rel="icon" type="image/png" href="/frontend/Images/lost_and_found.png">
+</head>
+<body class="bg-light">
+
+<div class="container-xl my-4 my-md-5">
+  <!-- Header -->
+  <div class="card border-0 shadow-sm mb-4 mb-md-5">
+    <div class="card-body p-4 p-md-5">
+      <h1 class="mb-2 d-flex align-items-center gap-3 fw-bold">
+        <i class="bi bi-bell-fill text-primary"></i>
+        Notifications
+        <span class="badge bg-primary rounded-pill">5</span>
+      </h1>
+      <p class="text-muted mb-4">Stay updated on your lost &amp; found activities</p>
+      
+      <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-sm btn-outline-secondary active" onclick="filterNotifications('all')">All</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="filterNotifications('match')">Matches</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="filterNotifications('claim')">Claims</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="filterNotifications('system')">System</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mark All As Read -->
+  <div class="card border-0 shadow-sm mb-4 p-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <span class="text-muted small">You have 5 unread notifications</span>
+      <button class="btn btn-sm btn-primary" onclick="markAllAsRead()">Mark all as read</button>
+    </div>
+  </div>
+
+  <!-- Notifications List -->
+  <div id="notifications-list">
+    <!-- Match Notification -->
+    <div class="card border-start border-4 border-success shadow-sm mb-3" data-type="match">
+      <div class="card-body">
+        <div class="d-flex gap-3 mb-3">
+          <div class="rounded-circle bg-success bg-opacity-10 p-3 flex-shrink-0" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-check-circle text-success fs-5"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h5 class="card-title mb-1">Item Match Found!</h5>
+            <p class="card-text text-muted small mb-2">Your lost iPhone 14 has a match with an item found in the library. Review and claim if it's yours.</p>
+            <small class="text-secondary"><i class="bi bi-clock"></i> 2 hours ago</small>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-primary">View Match</button>
+          <button class="btn btn-sm btn-outline-secondary">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claim Notification -->
+    <div class="card border-start border-4 border-info shadow-sm mb-3" data-type="claim">
+      <div class="card-body">
+        <div class="d-flex gap-3 mb-3">
+          <div class="rounded-circle bg-info bg-opacity-10 p-3 flex-shrink-0" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-info-circle text-info fs-5"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h5 class="card-title mb-1">Claim Status Updated</h5>
+            <p class="card-text text-muted small mb-2">Your claim for the Blue Backpack has been approved by the admin. Please pickup from the Lost &amp; Found Office.</p>
+            <small class="text-secondary"><i class="bi bi-clock"></i> 4 hours ago</small>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-primary">View Details</button>
+          <button class="btn btn-sm btn-outline-secondary">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Warning Notification -->
+    <div class="card border-start border-4 border-warning shadow-sm mb-3" data-type="system">
+      <div class="card-body">
+        <div class="d-flex gap-3 mb-3">
+          <div class="rounded-circle bg-warning bg-opacity-10 p-3 flex-shrink-0" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-exclamation-triangle text-warning fs-5"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h5 class="card-title mb-1">Claim Expiring Soon</h5>
+            <p class="card-text text-muted small mb-2">Your approved claim for the Black Wallet will expire in 2 days. Please pickup soon to avoid auto-cancellation.</p>
+            <small class="text-secondary"><i class="bi bi-clock"></i> 1 day ago</small>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-primary">Pickup Now</button>
+          <button class="btn btn-sm btn-outline-secondary">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Item Notification -->
+    <div class="card border-start border-4 border-info shadow-sm mb-3" data-type="match">
+      <div class="card-body">
+        <div class="d-flex gap-3 mb-3">
+          <div class="rounded-circle bg-info bg-opacity-10 p-3 flex-shrink-0" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-inbox text-info fs-5"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h5 class="card-title mb-1">New Item Added</h5>
+            <p class="card-text text-muted small mb-2">A new item matching your search preferences has been added - Brown Leather Jacket found in the gymnasium.</p>
+            <small class="text-secondary"><i class="bi bi-clock"></i> 3 days ago</small>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-primary">View Item</button>
+          <button class="btn btn-sm btn-outline-secondary">Dismiss</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Update Notification -->
+    <div class="card border-start border-4 border-info shadow-sm mb-3" data-type="system">
+      <div class="card-body">
+        <div class="d-flex gap-3 mb-3">
+          <div class="rounded-circle bg-info bg-opacity-10 p-3 flex-shrink-0" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-gear text-info fs-5"></i>
+          </div>
+          <div class="flex-grow-1">
+            <h5 class="card-title mb-1">System Maintenance</h5>
+            <p class="card-text text-muted small mb-2">System maintenance scheduled for tomorrow at 2:00 AM. The platform will be unavailable for approximately 1 hour.</p>
+            <small class="text-secondary"><i class="bi bi-clock"></i> 5 days ago</small>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-outline-secondary">Acknowledge</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State (Hidden by default) -->
+  <div class="card border-0 shadow-sm text-center p-5" id="empty-state" style="display: none;">
+    <div class="fs-1 text-secondary mb-3">
+      <i class="bi bi-bell-slash"></i>
+    </div>
+    <h5 class="text-secondary">No Notifications</h5>
+    <p class="text-muted small">You're all caught up! Check back later for updates.</p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function filterNotifications(type) {
+    const notifications = document.querySelectorAll('[data-type]');
+    const buttons = document.querySelectorAll('.filter-btn');
+    const emptyState = document.getElementById('empty-state');
+
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    let visibleCount = 0;
+    notifications.forEach(notif => {
+      if (type === 'all' || notif.dataset.type === type) {
+        notif.style.display = 'flex';
+        visibleCount++;
+      } else {
+        notif.style.display = 'none';
+      }
+    });
+
+    if (visibleCount === 0) {
+      emptyState.style.display = 'block';
+    } else {
+      emptyState.style.display = 'none';
+    }
+  }
+
+  function markAllAsRead() {
+    document.querySelectorAll('.notification-item').forEach(item => {
+      item.classList.remove('unread');
+    });
+    alert('All notifications marked as read');
+  }
+</script>
+
+</body>
+</html>

@@ -42,6 +42,29 @@ function togglePass() {
   }
 }
 
+// ── SIDEBAR TOGGLE FOR MOBILE ──────────────────
+function toggleSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  sidebar.classList.toggle('open');
+  backdrop.classList.toggle('active');
+}
+
+function closeSidebar() {
+  const sidebar = document.querySelector('.sidebar');
+  const backdrop = document.getElementById('sidebar-backdrop');
+  sidebar.classList.remove('open');
+  backdrop.classList.remove('active');
+}
+
+// Close sidebar when a nav link is clicked
+document.addEventListener('DOMContentLoaded', function() {
+  const navLinks = document.querySelectorAll('.sidebar .nav-link');
+  navLinks.forEach(link => {
+    link.addEventListener('click', closeSidebar);
+  });
+});
+
 // ── LOGIN ──────────────────────────────────────
 // Role is now detected automatically from the account — no tab needed.
 function doLogin() {
@@ -340,34 +363,36 @@ function renderLostTable(sourceItems) {
 
     if (isPrivileged) {
       actionsCell = `<td>
-        ${item.status === 'pending' ? `
-          <button class="btn btn-sm btn-success me-1" onclick="acceptLostItem('${item._id}')" title="Accept">
-            <i class="bi bi-check-lg"></i> Accept
-          </button>
-          <button class="btn btn-sm btn-danger" onclick="rejectLostItem('${item._id}')" title="Reject">
-            <i class="bi bi-x-lg"></i> Reject
-          </button>` : ''}
-        ${item.status === 'accepted' ? `
-          <button class="btn btn-sm btn-primary me-1" onclick="markItemClaimed('${item._id}','lost')" title="Mark Claimed">
-            <i class="bi bi-check2-all"></i> Claimed
-          </button>
-          <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteItem('${item._id}')" title="Delete">
-            <i class="bi bi-trash"></i>
-          </button>` : ''}
-        ${item.status === 'rejected' ? `
-          <button class="btn btn-sm btn-outline-secondary me-1" onclick="acceptLostItem('${item._id}')" title="Re-accept">
-            <i class="bi bi-arrow-counterclockwise"></i>
-          </button>
-          <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${item._id}')" title="Delete">
-            <i class="bi bi-trash"></i>
-          </button>` : ''}
-        ${item.status === 'claimed' ? `<span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span>` : ''}
+        <div class="d-flex gap-2 flex-wrap">
+          ${item.status === 'pending' ? `
+            <button class="btn btn-sm btn-success" onclick="acceptLostItem('${item._id}')" title="Accept">
+              <i class="bi bi-check-lg"></i> Accept
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="rejectLostItem('${item._id}')" title="Reject">
+              <i class="bi bi-x-lg"></i> Reject
+            </button>` : ''}
+          ${item.status === 'accepted' ? `
+            <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${item._id}','lost')" title="Mark Claimed">
+              <i class="bi bi-check-lg"></i> Claimed
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${item._id}')" title="Delete">
+              <i class="bi bi-trash"></i>
+            </button>` : ''}
+          ${item.status === 'rejected' ? `
+            <button class="btn btn-sm btn-outline-secondary" onclick="acceptLostItem('${item._id}')" title="Re-accept">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${item._id}')" title="Delete">
+              <i class="bi bi-trash"></i>
+            </button>` : ''}
+          ${item.status === 'claimed' ? `<span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span>` : ''}
+        </div>
       </td>`;
     } else if (isReporter && isOwner) {
       actionsCell = `<td>
         ${item.status === 'accepted' ? `
           <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${item._id}','lost')" title="Mark as Claimed">
-            <i class="bi bi-check2-all"></i> Mark Claimed
+            <i class="bi bi-check-lg"></i> Mark Claimed
           </button>` : ''}
         ${item.status === 'claimed' ? `<span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span>` : ''}
         ${item.status === 'pending' ? `<span class="text-muted small">Awaiting review</span>` : ''}
@@ -475,19 +500,21 @@ function renderFoundTable(sourceItems) {
 
     if (!isReporter) {
       actionsCell = `<td>
-        ${item.status !== 'claimed' ? `
-          <button class="btn btn-sm btn-primary me-1" onclick="markItemClaimed('${item._id}','found')" title="Mark Claimed">
-            <i class="bi bi-check2-all"></i> Claimed
-          </button>` : `<span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span>`}
-        <button class="btn btn-sm btn-outline-danger" onclick="deleteFoundItem('${item._id}')" title="Delete">
-          <i class="bi bi-trash"></i>
-        </button>
+        <div class="d-flex gap-2 flex-wrap">
+          ${item.status !== 'claimed' ? `
+            <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${item._id}','found')" title="Mark Claimed">
+              <i class="bi bi-check-lg"></i> Claimed
+            </button>` : `<span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span>`}
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteFoundItem('${item._id}')" title="Delete">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
       </td>`;
     } else if (isOwner && item.status !== 'claimed') {
       // Reporter who posted can also mark it claimed
       actionsCell = `<td>
         <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${item._id}','found')" title="Mark Claimed">
-          <i class="bi bi-check2-all"></i> Mark Claimed
+          <i class="bi bi-check-lg"></i> Mark Claimed
         </button>
       </td>`;
     } else if (isOwner && item.status === 'claimed') {
@@ -555,17 +582,19 @@ function renderClaimsTable(sourceItems) {
     if (canAct) {
       if (claimStatus !== 'claimed' && claimStatus !== 'rejected') {
         actionsCell = `<td>
-          <button class="btn btn-sm btn-primary me-1"
-            onclick="markItemClaimed('${item._id}','${item._type}')"
-            title="Mark as Claimed">
-            <i class="bi bi-check2-all"></i> Mark Claimed
-          </button>
-          ${isPrivileged ? `
-          <button class="btn btn-sm btn-outline-danger"
-            onclick="rejectClaimedItem('${item._id}','${item._type}')"
-            title="Reject">
-            <i class="bi bi-x-lg"></i> Reject
-          </button>` : ''}
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-sm btn-primary"
+              onclick="markItemClaimed('${item._id}','${item._type}')"
+              title="Mark as Claimed">
+              <i class="bi bi-check-lg"></i> Mark Claimed
+            </button>
+            ${isPrivileged ? `
+            <button class="btn btn-sm btn-outline-danger"
+              onclick="rejectClaimedItem('${item._id}','${item._type}')"
+              title="Reject">
+              <i class="bi bi-x-lg"></i> Reject
+            </button>` : ''}
+          </div>
         </td>`;
       } else if (claimStatus === 'claimed') {
         actionsCell = `<td><span class="text-success small"><i class="bi bi-check-circle-fill"></i> Claimed</span></td>`;
