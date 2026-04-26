@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ - Lost &amp; Found Management System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/frontend/css/styles.css">
+  <link rel="icon" type="image/png" href="/frontend/Images/lost_and_found.png">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      padding: 20px 0;
+    }
+
+    .faq-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .faq-header {
+      background: white;
+      border-radius: 15px;
+      padding: 40px 25px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .faq-header h1 {
+      color: #333;
+      font-weight: 700;
+      font-size: clamp(24px, 5vw, 36px);
+      margin: 0 0 15px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .faq-header p {
+      color: #666;
+      font-size: clamp(14px, 2vw, 16px);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .faq-search {
+      margin-top: 25px;
+    }
+
+    .faq-search-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+
+    .search-btn {
+      padding: 12px 24px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .search-btn:hover {
+      background: #5568d3;
+    }
+
+    .faq-categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .category-btn {
+      padding: 10px 16px;
+      background: #f0f0f0;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      transition: all 0.3s ease;
+    }
+
+    .category-btn:hover,
+    .category-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .faq-content {
+      display: grid;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .faq-category {
+      background: white;
+      border-radius: 15px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+
+    .faq-category-title {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 18px 25px;
+      font-size: clamp(14px, 2vw, 16px);
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .faq-items {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .faq-item {
+      border-bottom: 1px solid #f0f0f0;
+      padding: 0;
+      transition: all 0.3s ease;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-question {
+      padding: 18px 25px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      background: white;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      color: #333;
+      font-size: clamp(13px, 1.8vw, 15px);
+      border: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .faq-question:hover {
+      background: #f8f9ff;
+      color: #667eea;
+    }
+
+    .faq-question.active {
+      background: #f8f9ff;
+      color: #667eea;
+    }
+
+    .faq-icon {
+      font-size: 18px;
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-question.active .faq-icon {
+      transform: rotate(180deg);
+    }
+
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      background: #f8f9ff;
+    }
+
+    .faq-answer.open {
+      max-height: 500px;
+    }
+
+    .faq-answer-content {
+      padding: 0 25px;
+      padding-bottom: 18px;
+      color: #666;
+      font-size: clamp(13px, 1.6vw, 14px);
+      font-weight: 400;
+      line-height: 1.8;
+    }
+
+    .faq-answer-content strong {
+      color: #333;
+    }
+
+    .faq-answer-content ul,
+    .faq-answer-content ol {
+      margin: 10px 0 0 0;
+      padding-left: 20px;
+    }
+
+    .faq-answer-content li {
+      margin: 8px 0;
+    }
+
+    .faq-answer-content a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .faq-answer-content a:hover {
+      text-decoration: underline;
+    }
+
+    .contact-section {
+      background: white;
+      border-radius: 15px;
+      padding: 30px 25px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .contact-section h3 {
+      color: #333;
+      font-size: clamp(18px, 3vw, 22px);
+      margin: 0 0 10px 0;
+      font-weight: 700;
+    }
+
+    .contact-section p {
+      color: #666;
+      font-size: 14px;
+      margin: 0 0 20px 0;
+    }
+
+    .contact-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .contact-btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .contact-btn.primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .contact-btn.primary:hover {
+      background: #5568d3;
+    }
+
+    .contact-btn.secondary {
+      background: #f0f0f0;
+      color: #333;
+      border: 2px solid #ddd;
+    }
+
+    .contact-btn.secondary:hover {
+      background: #e8e8e8;
+    }
+
+    .no-results {
+      background: white;
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      display: none;
+    }
+
+    .no-results-icon {
+      font-size: 48px;
+      color: #ddd;
+      margin-bottom: 15px;
+    }
+
+    .no-results-text {
+      color: #999;
+      font-size: 16px;
+      margin: 0;
+    }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+      .faq-container {
+        padding: 0 15px;
+      }
+
+      .faq-header {
+        padding: 30px 20px;
+        margin-bottom: 20px;
+        border-radius: 12px;
+      }
+
+      .faq-header h1 {
+        font-size: 24px;
+      }
+
+      .faq-question {
+        padding: 15px 18px;
+        font-size: 14px;
+        gap: 12px;
+      }
+
+      .faq-answer-content {
+        padding: 0 18px;
+        padding-bottom: 15px;
+        font-size: 13px;
+      }
+
+      .faq-category-title {
+        padding: 15px 18px;
+        font-size: 14px;
+      }
+
+      .faq-categories {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+      }
+
+      .contact-section {
+        padding: 25px 20px;
+      }
+
+      .contact-buttons {
+        gap: 10px;
+      }
+
+      .contact-btn {
+        padding: 10px 18px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px 0;
+      }
+
+      .faq-container {
+        padding: 0 12px;
+      }
+
+      .faq-header {
+        padding: 20px 15px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+      }
+
+      .faq-header h1 {
+        font-size: 20px;
+        gap: 8px;
+      }
+
+      .faq-header p {
+        font-size: 13px;
+      }
+
+      .faq-search-box {
+        flex-direction: column;
+      }
+
+      .search-input,
+      .search-btn {
+        width: 100%;
+      }
+
+      .faq-categories {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .category-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
+      .faq-question {
+        padding: 12px 15px;
+        font-size: 13px;
+        gap: 10px;
+      }
+
+      .faq-icon {
+        font-size: 16px;
+      }
+
+      .faq-answer-content {
+        padding: 0 15px;
+        padding-bottom: 12px;
+        font-size: 12px;
+      }
+
+      .faq-category-title {
+        padding: 12px 15px;
+        font-size: 13px;
+      }
+
+      .contact-section {
+        padding: 20px 15px;
+        border-radius: 10px;
+      }
+
+      .contact-section h3 {
+        font-size: 18px;
+      }
+
+      .contact-buttons {
+        flex-direction: column;
+      }
+
+      .contact-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 10px 16px;
+        font-size: 12px;
+      }
+
+      .no-results-icon {
+        font-size: 40px;
+      }
+
+      .no-results-text {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="faq-container">
+  <!-- Header -->
+  <div class="faq-header">
+    <h1>
+      <i class="bi bi-question-circle-fill"></i>
+      Frequently Asked Questions
+    </h1>
+    <p>Find answers to common questions about the Lost &amp; Found Management System</p>
+
+    <div class="faq-search">
+      <div class="faq-search-box">
+        <input type="text" class="search-input" id="search-input" placeholder="Search FAQs..." onkeyup="searchFAQ()">
+        <button class="search-btn" onclick="searchFAQ()">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+      </div>
+
+      <div class="faq-categories">
+        <button class="category-btn active" onclick="filterCategory(event, 'all')">All</button>
+        <button class="category-btn" onclick="filterCategory(event, 'general')">General</button>
+        <button class="category-btn" onclick="filterCategory(event, 'reporting')">Reporting</button>
+        <button class="category-btn" onclick="filterCategory(event, 'claiming')">Claiming</button>
+        <button class="category-btn" onclick="filterCategory(event, 'account')">Account</button>
+        <button class="category-btn" onclick="filterCategory(event, 'technical')">Technical</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ Content -->
+  <div class="faq-content" id="faq-content">
+    <!-- General Category -->
+    <div class="faq-category" data-category="general">
+      <h3 class="faq-category-title">
+        <i class="bi bi-info-circle-fill"></i>
+        General Information
+      </h3>
+      <div class="faq-items">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>What is the Lost &amp; Found Management System?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              The Lost &amp; Found Management System is a comprehensive platform designed to help students and staff find lost items on campus. Users can report lost items, log found items, and claim items that match their searches. The system uses advanced matching algorithms to connect lost and found items.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>How much does it cost to use the system?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              The Lost &amp; Found Management System is <strong>completely free</strong> for all campus members. There are no hidden fees, subscriptions, or charges for reporting, searching, or claiming items.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>Who can use this system?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Any current student or staff member with a valid campus ID can use the system. You'll need to create an account with your campus email address to get started. Simply log in using your credentials and you're ready to go.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>How long are items stored in the system?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Found items are typically stored for <strong>30 days</strong> from the date they were reported. After 30 days, unclaimed items may be removed or donated. We recommend checking regularly or enabling notifications to get alerts when matches are found.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reporting Category -->
+    <div class="faq-category" data-category="reporting">
+      <h3 class="faq-category-title">
+        <i class="bi bi-file-earmark-plus-fill"></i>
+        Reporting Items
+      </h3>
+      <div class="faq-items">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>How do I report a lost item?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              To report a lost item:
+              <ol>
+                <li>Log in to your account</li>
+                <li>Click "Report Lost Item"</li>
+                <li>Fill in the item details (name, description, color, location)</li>
+                <li>Upload photos if available</li>
+                <li>Submit the form</li>
+              </ol>
+              The item will immediately be added to the system and you'll start receiving matching notifications.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>How do I report a found item?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              To report a found item:
+              <ol>
+                <li>Log in to your account</li>
+                <li>Click "Report Found Item"</li>
+                <li>Provide detailed information about the item</li>
+                <li>Upload clear photos from different angles</li>
+                <li>Specify where you found it</li>
+                <li>Submit the report</li>
+              </ol>
+              Our system will automatically search for matching lost items.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>What details should I include when reporting?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Include as much detail as possible:
+              <ul>
+                <li>Item name and type</li>
+                <li>Color(s) and material</li>
+                <li>Distinguishing features or marks</li>
+                <li>Approximate size</li>
+                <li>Location where lost/found</li>
+                <li>Date of the incident</li>
+                <li>Clear, high-quality photos</li>
+              </ul>
+              The more details you provide, the higher the chance of finding a match.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>Can I update or delete my report?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Yes! You can edit or delete your reports anytime from your dashboard. Simply go to "My Items", select the report, and choose to edit or delete it. Deleting a report will remove it from the system immediately.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claiming Category -->
+    <div class="faq-category" data-category="claiming">
+      <h3 class="faq-category-title">
+        <i class="bi bi-check-circle-fill"></i>
+        Claiming Items
+      </h3>
+      <div class="faq-items">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>How do I claim an item?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              When you find a matching item:
+              <ol>
+                <li>Click "Claim Item" on the item's page</li>
+                <li>Answer verification questions about the item</li>
+                <li>Provide proof of ownership if requested</li>
+                <li>Submit your claim</li>
+              </ol>
+              The item owner will review your claim and approve or deny it within 24-48 hours.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>What if multiple people claim the same item?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              The item owner will review each claim individually. They'll verify details and grant it to the person who provides convincing proof of ownership. If multiple valid claims exist, staff will help determine the rightful owner.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>How long do I have to pickup a claimed item?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Once your claim is approved, you have <strong>7 calendar days</strong> to pickup the item from the Lost &amp; Found Office. If you don't pickup within this period, the item may be returned to the finder or donated. You'll receive a notification reminder before the deadline.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>Can I request delivery or shipping?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Items are available for pickup at the Lost &amp; Found Office only. We do not offer delivery or shipping services at this time. However, you can contact campus security at <strong>security@campus.edu</strong> to discuss special arrangements if you have a valid reason.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Category -->
+    <div class="faq-category" data-category="account">
+      <h3 class="faq-category-title">
+        <i class="bi bi-person-circle"></i>
+        Account &amp; Security
+      </h3>
+      <div class="faq-items">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>How do I create an account?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              To create an account:
+              <ol>
+                <li>Go to the login page</li>
+                <li>Click "Create Account"</li>
+                <li>Enter your campus email address</li>
+                <li>Create a strong password</li>
+                <li>Verify your email</li>
+              </ol>
+              Your account is now active and ready to use!
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>I forgot my password. What do I do?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Click "Forgot Password" on the login page. Enter your email address and we'll send you a password reset link. Follow the instructions in the email to create a new password. If you don't receive an email, check your spam folder or contact support.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>How is my personal data protected?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              We take security seriously. Your data is:
+              <ul>
+                <li>Encrypted in transit and at rest</li>
+                <li>Protected by industry-standard security protocols</li>
+                <li>Never shared with third parties without consent</li>
+                <li>Subject to regular security audits</li>
+              </ul>
+              For more details, see our <strong>Privacy Policy</strong>.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>Can I delete my account?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Yes. Go to Settings → Account → Danger Zone and click "Delete Account". Please note that this will permanently remove your account and all associated data. This action cannot be undone. We'll ask for confirmation before proceeding.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technical Category -->
+    <div class="faq-category" data-category="technical">
+      <h3 class="faq-category-title">
+        <i class="bi bi-gear-fill"></i>
+        Technical Support
+      </h3>
+      <div class="faq-items">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>What browsers are supported?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              The system works best with modern browsers:
+              <ul>
+                <li>Chrome/Edge 90+</li>
+                <li>Firefox 88+</li>
+                <li>Safari 14+</li>
+              </ul>
+              For the best experience, keep your browser updated.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>Is the system mobile-friendly?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Absolutely! The system is fully responsive and works on all devices - phones, tablets, and desktops. The interface automatically adjusts to your screen size for optimal viewing and interaction.
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>Why can't I upload images?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Try these troubleshooting steps:
+              <ul>
+                <li>Clear your browser cache</li>
+                <li>Try a different browser</li>
+                <li>Check file size (max 5MB per image)</li>
+                <li>Use common formats (JPG, PNG, GIF)</li>
+                <li>Contact support if the issue persists</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleAnswer(event)">
+            <span>What should I do if I encounter a bug?</span>
+            <i class="bi bi-chevron-down faq-icon"></i>
+          </button>
+          <div class="faq-answer">
+            <div class="faq-answer-content">
+              Please report bugs using our feedback system:
+              <ol>
+                <li>Click "Report Issue" in the footer</li>
+                <li>Describe the problem in detail</li>
+                <li>Include screenshots if possible</li>
+                <li>Mention your browser and device</li>
+              </ol>
+              Our team will investigate and fix issues as quickly as possible. Thank you for helping improve the system!
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Results Message -->
+  <div class="no-results" id="no-results">
+    <div class="no-results-icon">
+      <i class="bi bi-search"></i>
+    </div>
+    <p class="no-results-text">No FAQs found matching your search. Please try different keywords or contact support.</p>
+  </div>
+
+  <!-- Contact Section -->
+  <div class="contact-section">
+    <h3>Can't find what you're looking for?</h3>
+    <p>Get in touch with our support team</p>
+    <div class="contact-buttons">
+      <button class="contact-btn primary" onclick="contactSupport()">
+        <i class="bi bi-chat-dots"></i>
+        Contact Support
+      </button>
+      <button class="contact-btn secondary" onclick="viewDocs()">
+        <i class="bi bi-file-text"></i>
+        View Documentation
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function toggleAnswer(event) {
+    const question = event.currentTarget;
+    const answer = question.nextElementSibling;
+
+    // Close other answers in the same category
+    const faqItem = question.closest('.faq-item');
+    const faqItems = faqItem.parentElement.querySelectorAll('.faq-item');
+
+    faqItems.forEach(item => {
+      if (item !== faqItem) {
+        const q = item.querySelector('.faq-question');
+        const a = item.querySelector('.faq-answer');
+        q.classList.remove('active');
+        a.classList.remove('open');
+      }
+    });
+
+    // Toggle current answer
+    question.classList.toggle('active');
+    answer.classList.toggle('open');
+  }
+
+  function filterCategory(event, category) {
+    const buttons = document.querySelectorAll('.category-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+
+    const faqCategories = document.querySelectorAll('.faq-category');
+    const noResults = document.getElementById('no-results');
+
+    if (category === 'all') {
+      faqCategories.forEach(cat => cat.style.display = 'block');
+      noResults.style.display = 'none';
+    } else {
+      let found = false;
+      faqCategories.forEach(cat => {
+        if (cat.dataset.category === category) {
+          cat.style.display = 'block';
+          found = true;
+        } else {
+          cat.style.display = 'none';
+        }
+      });
+      noResults.style.display = found ? 'none' : 'block';
+    }
+
+    // Clear search
+    document.getElementById('search-input').value = '';
+  }
+
+  function searchFAQ() {
+    const searchTerm = document.getElementById('search-input').value.toLowerCase();
+    const faqItems = document.querySelectorAll('.faq-question span');
+    const faqCategories = document.querySelectorAll('.faq-category');
+    const noResults = document.getElementById('no-results');
+
+    let foundAny = false;
+
+    faqCategories.forEach(category => {
+      let categoryHasResults = false;
+
+      category.querySelectorAll('.faq-item').forEach(item => {
+        const questionText = item.querySelector('.faq-question span').textContent.toLowerCase();
+        const answerText = item.querySelector('.faq-answer-content').textContent.toLowerCase();
+
+        if (questionText.includes(searchTerm) || answerText.includes(searchTerm)) {
+          item.style.display = 'flex';
+          categoryHasResults = true;
+          foundAny = true;
+        } else {
+          item.style.display = 'none';
+        }
+      });
+
+      category.style.display = categoryHasResults ? 'block' : 'none';
+    });
+
+    noResults.style.display = foundAny ? 'none' : 'block';
+  }
+
+  function contactSupport() {
+    alert('Redirecting to support form...');
+    // In real implementation, navigate to support page
+  }
+
+  function viewDocs() {
+    alert('Opening documentation...');
+    // In real implementation, navigate to docs
+  }
+</script>
+
+</body>
+</html>
