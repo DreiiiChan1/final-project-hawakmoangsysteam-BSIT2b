@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lost &amp; Found Management System</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="/frontend/css/styles.css">
+  <link rel="stylesheet" href="/frontend/pages/">
+  <script src="/frontend/js/lostItems.js"></script>
 </head>
 <body>
 
@@ -89,7 +91,6 @@
     </div>
   </div>
 </div>
-
 <!-- ══════════════════════ APP SCREEN ══════════════════════ -->
 <div id="app-screen">
   <div class="app-container">
@@ -147,18 +148,15 @@
 
       <!-- TOP BAR -->
       <div class="top-bar">
-        <div class="search-pill">
-          <i class="bi bi-search"></i>
-          <input type="text" id="global-search" name="search"
-            placeholder="Search items by name, location, or ID...">
-        </div>
-
+        <button class="hamburger-menu d-lg-none" id="hamburger-menu" onclick="toggleSidebar()">
+          <i class="bi bi-list"></i>
+        </button>
         <div class="topbar-right">
-          <button class="btn-found-items write-only"
+          <button class="btn-found-items write-only d-none d-lg-flex"
             onclick="openModal('add-item','found')">
             <i class="bi bi-plus-lg"></i> Found Items
           </button>
-          <button class="btn-report-found write-only"
+          <button class="btn-report-found write-only d-none d-lg-flex"
             onclick="openModal('add-item','lost')">
             <i class="bi bi-plus-lg"></i> Report Lost
           </button>
@@ -172,7 +170,7 @@
 
           <div class="topbar-user-pill">
             <div class="topbar-avatar" id="nav-avatar"></div>
-            <div class="topbar-user-info">
+            <div class="topbar-user-info d-none d-md-flex">
               <span class="topbar-user-name" id="nav-username"></span>
               <span class="topbar-user-role" id="nav-role-badge"></span>
             </div>
@@ -286,16 +284,16 @@
             style="font-family:'Sora',sans-serif;">
             Lost <span class="text-secondary fw-normal">Items</span>
           </h4>
-          <div class="d-flex gap-2 mb-3">
-            <input type="text" id="lost-search" name="lost-search"
-              class="form-control" style="max-width:300px"
-              placeholder="Search lost items...">
-            <button class="btn btn-danger write-only"
-              onclick="openModal('add-item','lost')">
-              <i class="bi bi-plus-lg me-1"></i>Report Lost Item
-            </button>
-          </div>
-          <div class="d-flex gap-2 mb-3" id="lost-filters">
+  <div class="d-flex gap-2 mb-3 flex-wrap">
+    <input type="text" id="lost-search" name="lost-search"
+      class="form-control flex-grow-1" style="min-width:150px"
+      placeholder="Search lost items...">
+    <button class="btn btn-danger write-only"
+      onclick="openModal('add-item','lost')">
+      <i class="bi bi-plus-lg me-1"></i><span class="d-none d-sm-inline">Report Lost Item</span><span class="d-inline d-sm-none">Report</span>
+    </button>
+  </div>
+          <div class="d-flex gap-2 mb-3 flex-wrap" id="lost-filters">
             <button class="btn btn-sm btn-primary active-filter"
               onclick="setFilter('lost','all',this)">All</button>
             <button class="btn btn-sm btn-outline-secondary"
@@ -333,16 +331,16 @@
             style="font-family:'Sora',sans-serif;">
             Found <span class="text-secondary fw-normal">Items</span>
           </h4>
-          <div class="d-flex gap-2 mb-3">
+          <div class="d-flex gap-2 mb-3 flex-wrap">
             <input type="text" id="found-search" name="found-search"
-              class="form-control" style="max-width:300px"
+              class="form-control flex-grow-1" style="min-width:150px"
               placeholder="Search found items...">
             <button class="btn btn-success write-only"
               onclick="openModal('add-item','found')">
-              <i class="bi bi-plus-lg me-1"></i>Log Found Item
+              <i class="bi bi-plus-lg me-1"></i><span class="d-none d-sm-inline">Log Found Item</span><span class="d-inline d-sm-none">Log</span>
             </button>
           </div>
-          <div class="d-flex gap-2 mb-3" id="found-filters">
+          <div class="d-flex gap-2 mb-3 flex-wrap" id="found-filters">
             <button class="btn btn-sm btn-primary active-filter"
               onclick="setFilter('found','all',this)">All</button>
             <button class="btn btn-sm btn-outline-secondary"
@@ -374,14 +372,14 @@
             style="font-family:'Sora',sans-serif;">
             Item <span class="text-secondary fw-normal">Claims</span>
           </h4>
-          <div class="d-flex gap-2 mb-3">
+          <div class="d-flex gap-2 mb-3 flex-wrap">
             <input type="text" id="claims-search" name="claims-search"
-              class="form-control" style="max-width:300px"
+              class="form-control flex-grow-1" style="min-width:150px"
               placeholder="Search by item, reporter, location...">
             <!-- Hidden from admin/staff via applyRoleVisibility -->
             <button id="btn-new-claim" class="btn btn-primary"
               onclick="openModal('add-claim')">
-              <i class="bi bi-plus-lg me-1"></i>New Claim
+              <i class="bi bi-plus-lg me-1"></i><span class="d-none d-sm-inline">New Claim</span><span class="d-inline d-sm-none">Claim</span>
             </button>
           </div>
           <div class="card border-0 shadow-sm rounded-3">
@@ -411,13 +409,13 @@
             style="font-family:'Sora',sans-serif;">
             System <span class="text-secondary fw-normal">Users</span>
           </h4>
-          <div class="d-flex gap-2 mb-3">
+          <div class="d-flex gap-2 mb-3 flex-wrap">
             <input type="text" id="users-search" name="users-search"
-              class="form-control" style="max-width:300px"
+              class="form-control flex-grow-1" style="min-width:150px"
               placeholder="Search users...">
             <button class="btn btn-primary"
               onclick="openModal('add-user')">
-              <i class="bi bi-plus-lg me-1"></i>Add User
+              <i class="bi bi-plus-lg me-1"></i><span class="d-none d-sm-inline">Add User</span><span class="d-inline d-sm-none">Add</span>
             </button>
           </div>
           <div class="card border-0 shadow-sm rounded-3">
@@ -441,6 +439,7 @@
       </div><!-- /main-content -->
     </div><!-- /main-wrapper -->
   </div><!-- /app-container -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
 </div><!-- /app-screen -->
 
 <!-- ══════════════════════ MODAL: REPORT ITEM ══════════════════════ -->
@@ -699,7 +698,3 @@
 <div class="notification" id="toast-area"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
-<script src="js/lostItems.js"></script>
-
-</body>
-</html>
