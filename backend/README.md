@@ -1,162 +1,242 @@
-# CLFMS Backend
+# 📦 CLFMS Backend
 
-## Campus Lost & Found Management System
-### BSIT 2B — Final Project
-
----
-
-## ⚙️ Tech Stack
-- **Runtime:** Node.js
-- **Framework:** Express.js
-- **Database:** MongoDB Atlas (Mongoose)
-- **Tools:** Nodemon, dotenv, cors
+This is the backend server for the **Campus Lost and Found Management System (CLFMS)**, built using **Node.js, Express.js, and MongoDB Atlas**. It handles user authentication, lost and found item management, claims processing, notifications, and report generation.
 
 ---
 
-## 📁 Folder Structure
-backend/
-├── config/
-│   └── db.js                  # MongoDB connection setup
-├── controllers/
-│   ├── lostItemController.js  # Lost/Found item logic
-│   ├── userController.js      # User management logic
-│   └── claimController.js     # Claims logic
-├── models/
-│   ├── LostItem.js            # Lost item schema
-│   ├── User.js                # User schema
-│   └── Claim.js               # Claim schema
-├── routes/
-│   ├── lostItemRoutes.js      # Lost item API routes
-│   ├── userRoutes.js          # User API routes
-│   └── claimRoutes.js         # Claim API routes
-├── uploads/                   # Uploaded item images
-├── .env                       # Environment variables (not uploaded)
-├── seed.js                    # Sample data seeder
+# TECH STACK
+
+* Node.js
+* Express.js
+* MongoDB Atlas + Mongoose
+* dotenv (environment variable management)
+* cors (cross-origin resource sharing)
+* multer (image file uploads)
+* nodemon (development auto-restart)
+
+---
+
+# Features
+
+* Role-based login system (Admin, Staff, Reporter)
+* Lost item reporting and management
+* Found item logging and management
+* Ownership claim submission and verification
+* User account management
+* Notification system
+* Report generation
+* Image upload support for items
+* Full CRUD operations for all collections
+
+---
+
+## Folder Structure
+
+```
+/backend
+├── /config
+│   └── db.js
+├── /controllers
+│   ├── lostItemController.js
+│   ├── foundItemController.js
+│   ├── userController.js
+│   ├── claimController.js
+│   ├── notificationController.js
+│   └── reportController.js
+├── /models
+│   ├── LostItem.js
+│   ├── FoundItem.js
+│   ├── User.js
+│   ├── Claim.js
+│   ├── Notification.js
+│   ├── Report.js
+│   ├── ItemMatch.js
+│   └── OwnershipVerification.js
+├── /routes
+│   ├── lostItemRoutes.js
+│   ├── foundItemRoutes.js
+│   ├── userRoutes.js
+│   ├── claimRoutes.js
+│   ├── notificationRoutes.js
+│   └── reportRoutes.js
+├── /uploads
+├── .env
+├── .gitignore
+├── package-lock.json
 ├── package.json
-└── server.js                  # Main entry point
+├── seed.js
+└── server.js
+```
 
 ---
 
-## 🔌 Connection Setup
+# API ROUTES
 
-1. Create a `.env` file in the `/backend` folder:
+## Lost Items
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/lostItems | Get all lost items |
+| GET | /api/lostItems/:id | Get single lost item |
+| POST | /api/lostItems | Report a new lost item |
+| PUT | /api/lostItems/:id | Update item (e.g., mark as found) |
+| DELETE | /api/lostItems/:id | Delete a lost item |
 
-```env
+## Found Items
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/foundItems | Get all found items |
+| GET | /api/foundItems/:id | Get single found item |
+| POST | /api/foundItems | Log a new found item |
+| PUT | /api/foundItems/:id | Update found item |
+| DELETE | /api/foundItems/:id | Delete a found item |
+
+## Users
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/users | Get all users |
+| POST | /api/users | Create a new user |
+| POST | /api/users/login | Login with email, password, role |
+| PUT | /api/users/:id | Update user details |
+| DELETE | /api/users/:id | Delete a user |
+
+## Claims
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/claims | Get all claims |
+| POST | /api/claims | Submit a new claim |
+| PUT | /api/claims/:id | Update claim status |
+| DELETE | /api/claims/:id | Delete a claim |
+
+## Notifications
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/notifications | Get all notifications |
+| POST | /api/notifications | Create a notification |
+| PUT | /api/notifications/:id | Mark notification as read |
+| DELETE | /api/notifications/:id | Delete a notification |
+
+## Reports
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/reports | Get all reports |
+| POST | /api/reports | Generate a new report |
+| DELETE | /api/reports/:id | Delete a report |
+
+---
+
+# CURRENT MODELS
+
+| Model | Description |
+|-------|-------------|
+| LostItem | Stores reported lost item records |
+| FoundItem | Stores logged found item records |
+| User | Stores user accounts with roles |
+| Claim | Stores item ownership claim requests |
+| Notification | Stores system notifications |
+| Report | Stores generated admin reports |
+| ItemMatch | Matches lost items with found items |
+| OwnershipVerification | Verifies claim ownership by admin |
+
+---
+
+# DATABASE CONNECTION SETUP
+
+## 📁 `/config/db.js`
+
+```js
+const mongoose = require('mongoose');
+
+const connectDB = async () => {
+  try {
+    const conn = await mongoose.connect(process.env.MONGO_URI);
+    console.log(`MongoDB Connected: ${conn.connection.host}`);
+  } catch (err) {
+    console.error(err.message);
+    process.exit(1);
+  }
+};
+
+module.exports = connectDB;
+```
+
+---
+
+## 📁 `.env`
+
+```
 PORT=5000
 MONGO_URI=mongodb+srv://<username>:<password>@cluster0.gaetioq.mongodb.net/clfms?retryWrites=true&w=majority&appName=Cluster0
 ```
 
-2. Replace `<username>` and `<password>` with your MongoDB Atlas credentials.
-
-> ⚠️ Never upload your `.env` file to GitHub!
+> ⚠️ Never upload your `.env` file to GitHub. Contact the Project Manager for the actual credentials.
 
 ---
 
-## 🚀 How to Run Locally
+# HOW TO RUN THE SERVER LOCALLY
 
-### Step 1 — Install dependencies
-```bash
-cd backend
+## 1. Clone the repository
+
+```
+git clone https://github.com/DreiiiChan1/final-project-hawakmoangsysteam-BSIT2b.git
+```
+
+## 2. Go to the backend folder
+
+```
+cd final-project-hawakmoangsysteam-BSIT2b/backend
+```
+
+## 3. Install dependencies
+
+```
 npm install
 ```
 
-### Step 2 — Create your `.env` file
-Ask the project manager for the MongoDB connection string.
+## 4. Create your `.env` file
 
-### Step 3 — Seed sample data (optional)
-```bash
+Create a `.env` file inside the `/backend` folder and add:
+
+```
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+```
+
+## 5. Seed sample data (optional)
+
+```
 node seed.js
 ```
 
-### Step 4 — Start the server
-```bash
+## 6. Start the server
+
+```
 npm run dev
 ```
 
-### Step 5 — Verify it's running
-Open your browser and go to:
+---
+
+## Server will run on:
+
+```
 http://localhost:5000
+```
+
+---
+
+## Demo API Test
+
+Open your browser and go to:
+
+```
+http://localhost:5000
+```
 
 You should see: `CLFMS API is running...`
 
 ---
 
-## 📡 API Routes
+# HAWAK MONG SYSTEAM
 
-### Lost Items — `/api/lostItems`
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/lostItems` | Get all lost/found items |
-| GET | `/api/lostItems/:id` | Get single item by ID |
-| POST | `/api/lostItems` | Report a new lost/found item |
-| PUT | `/api/lostItems/:id` | Update item (e.g., mark as found) |
-| DELETE | `/api/lostItems/:id` | Delete an item |
-
-### Users — `/api/users`
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/users` | Get all users |
-| POST | `/api/users` | Create a new user |
-| POST | `/api/users/login` | Login with email, password, role |
-| PUT | `/api/users/:id` | Update user details |
-| DELETE | `/api/users/:id` | Delete a user |
-
-### Claims — `/api/claims`
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/claims` | Get all claims |
-| POST | `/api/claims` | Submit a new claim |
-| PUT | `/api/claims/:id` | Update claim status |
-| DELETE | `/api/claims/:id` | Delete a claim |
+Campus Lost & Found Management System (BSIT-2B)
 
 ---
-
-## 🗄️ Models
-
-### LostItem
-| Field | Type | Required | Default |
-|-------|------|----------|---------|
-| itemName | String | ✅ | - |
-| description | String | ✅ | - |
-| location | String | ✅ | - |
-| reportedBy | String | ✅ | - |
-| contactNo | String | ✅ | - |
-| status | String | ❌ | `lost` |
-| image | String | ❌ | `null` |
-| date | Date | ❌ | Now |
-
-### User
-| Field | Type | Required | Default |
-|-------|------|----------|---------|
-| name | String | ✅ | - |
-| email | String | ✅ | - |
-| password | String | ✅ | - |
-| role | String | ❌ | `reporter` |
-| initials | String | ❌ | - |
-| createdAt | Date | ❌ | Now |
-
-### Claim
-| Field | Type | Required | Default |
-|-------|------|----------|---------|
-| itemId | ObjectId | ✅ | - |
-| itemName | String | ✅ | - |
-| claimantName | String | ✅ | - |
-| contact | String | ✅ | - |
-| proof | String | ❌ | - |
-| status | String | ❌ | `pending` |
-| createdAt | Date | ❌ | Now |
-
----
-
-## 👥 Team
-
-| Role | Name |
-|------|------|
-| Project Manager / GitHub Manager | John Andrei Viajar |
-| Front-End Developer | Mark Rodriguez |
-| Back-End Developer | Henriech Ymir Belista |
-| Database Manager | Reyson Asgar |
-| Tester & Debugger | Lance Joshua Arevalo |
