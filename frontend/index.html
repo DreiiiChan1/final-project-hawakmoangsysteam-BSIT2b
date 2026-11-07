@@ -229,7 +229,6 @@
                 <table class="table table-hover mb-0">
                   <thead class="table-light">
                     <tr>
-                      <!-- REMOVED ID HEADER -->
                       <th class="ps-3" style="font-size:0.78rem;">Item</th>
                       <th style="font-size:0.78rem;">Status</th>
                       <th style="font-size:0.78rem;">Date</th>
@@ -250,7 +249,6 @@
           <div class="d-flex gap-2 mb-3" id="lost-filters"><button class="btn btn-sm btn-primary active-filter" onclick="setFilter('lost','all',this)">All</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','pending',this)">Pending</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','accepted',this)">Accepted</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','rejected',this)">Rejected</button></div>
           <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0"><table class="table table-hover mb-0"><thead class="table-light">
             <tr>
-              <!-- REMOVED ID HEADER -->
               <th class="ps-3">Item</th><th>Category</th><th>Location</th><th>Reporter</th><th>Date</th><th>Status</th><th class="actions-col-header">Actions</th>
             </tr>
           </thead><tbody id="tbl-lost"></tbody></table></div></div>
@@ -263,7 +261,6 @@
           <div class="d-flex gap-2 mb-3" id="found-filters"><button class="btn btn-sm btn-primary active-filter" onclick="setFilter('found','all',this)">All</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','unclaimed',this)">Unclaimed</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','claimed',this)">Claimed</button></div>
           <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0"><table class="table table-hover mb-0"><thead class="table-light">
             <tr>
-              <!-- REMOVED ID HEADER -->
               <th class="ps-3">Item</th><th>Category</th><th>Location</th><th>Date Found</th><th>Reporter</th><th>Status</th><th class="found-actions-col-header">Actions</th>
             </tr>
           </thead><tbody id="tbl-found"></tbody></table></div></div>
@@ -275,7 +272,6 @@
           <div class="d-flex gap-2 mb-3"><input type="text" id="claims-search" class="form-control" style="max-width:300px" placeholder="Search..."><button id="btn-new-claim" class="btn btn-primary" onclick="openModal('add-claim')"><i class="bi bi-plus-lg me-1"></i>New Claim</button></div>
           <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0"><table class="table table-hover mb-0"><thead class="table-light">
             <tr>
-              <!-- REMOVED ID HEADER -->
               <th class="ps-3">Item</th><th>Type</th><th>Location</th><th>Reporter</th><th>Date</th><th>Status</th><th>Actions</th>
             </tr>
           </thead><tbody id="tbl-claims"></tbody></table></div></div>
@@ -495,7 +491,12 @@
       const result = await signInWithPopup(auth, provider);
       const token = await result.user.getIdToken();
       
-      const res = await fetch('http://localhost:5000/api/auth/firebase', {
+      // Dynamically set the URL based on environment (localhost vs Render)
+      const apiUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
+                     ? 'http://localhost:5000' 
+                     : '';
+
+      const res = await fetch(`${apiUrl}/api/auth/firebase`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token })
