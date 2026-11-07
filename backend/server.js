@@ -22,7 +22,7 @@ const claimRoutes        = require('./routes/claimRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const reportRoutes       = require('./routes/reportRoutes');
 const matchRoutes        = require('./routes/matchRoutes');
-const authRoutes         = require('./routes/authRoutes'); // <-- ADDED THIS LINE
+const authRoutes         = require('./routes/authRoutes');
 
 // API Endpoints
 app.use('/api/lostItems',     lostItemRoutes);
@@ -32,12 +32,10 @@ app.use('/api/claims',        claimRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports',       reportRoutes);
 app.use('/api/matches',       matchRoutes);
-app.use('/api/auth',          authRoutes); // <-- ADDED THIS LINE
+app.use('/api/auth',          authRoutes);
 
-// Test route
-app.get('/', (req, res) => {
-  res.send('CLFMS API is running...');
-});
+// Serve the frontend (index.html loads at the root URL)
+app.use(express.static(path.join(__dirname, '../frontend')));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT} ✅`));
