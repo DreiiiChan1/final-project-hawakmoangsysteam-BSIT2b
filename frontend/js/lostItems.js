@@ -20,7 +20,11 @@ let allItems = [], _allItemsCache = [], allClaims = [], allFound = [], allNotifs
 let currentItemType = 'lost';
 let currentFilter = { lost: 'all', found: 'all' };
 let currentNotifFilter = 'all';
-let myChart = null; 
+
+// Global variables for Chart.js instances
+let myChart = null;
+let locationsChart = null;
+let trendChart = null;
 
 // ── AUTHENTICATION ──
 function togglePass() {
@@ -152,7 +156,10 @@ function updateDashboard() {
   renderDashActivity();
   renderDashRecent();
   
+  // Call all three charts
   renderDashboardChart();
+  renderLocationsChart();
+  renderTrendChart();
 }
 
 function renderDashboardChart() {
@@ -187,6 +194,97 @@ function renderDashboardChart() {
           position: 'right',
           labels: { padding: 20, font: { family: 'Inter', size: 12, weight: '500' }, usePointStyle: true, boxWidth: 8 }
         }
+      }
+    }
+  });
+}
+
+function renderLocationsChart() {
+  const canvas = document.getElementById('locationsChart');
+  if (!canvas) return;
+  if (locationsChart) locationsChart.destroy();
+
+  const locCounts = {};
+  allItems.forEach(i => { if(i.location) locCounts[i.location] = (locCounts[i.location] || 0) + 1; });
+  allFound.forEach(i => { if(i.foundLocation) locCounts[i.foundLocation] = (locCounts[i.foundLocation] || 0) + 1; });
+  
+  const sortedLocs = Object.entries(locCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const labels = sortedLocs.map(l => l[0]);
+  const data = sortedLocs.map(l => l[1]);
+
+  const ctx = canvas.getContext('2d');
+  locationsChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Items Reported',
+        data: data,
+        backgroundColor: 'rgba(249, 115, 22, 0.8)',
+        borderRadius: 6,
+        barThickness: 20
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { precision: 0 } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function renderTrendChart() {
+  const canvas = document.getElementById('trendChart');
+  if (!canvas) return;
+  if (trendChart) trendChart.destroy();
+
+  const labels = [];
+  const data = [];
+  
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateString = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    labels.push(dateString);
+    
+    const count = [...allItems, ...allFound].filter(item => {
+      const itemDate = new Date(item.date || item.dateFound || item.createdAt);
+      return itemDate.toDateString() === d.toDateString();
+    }).length;
+    data.push(count);
+  }
+
+  const ctx = canvas.getContext('2d');
+  trendChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Items Reported',
+        data: data,
+        borderColor: '#2563EB',
+        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+        borderWidth: 3,
+        pointBackgroundColor: '#2563EB',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#E2E8F0' }, ticks: { precision: 0 } },
+        x: { grid: { display: false } }
       }
     }
   });
@@ -284,22 +382,22 @@ function renderLostTable(sourceItems) {
     
     if (isPrivileged) {
       actionsCell = `<td>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-1">
           ${(e.status === 'pending' || e.status === 'lost') ? `
-            <button class="btn btn-sm btn-success" onclick="acceptLostItem('${e._id}')"><i class="bi bi-check-lg"></i> Accept</button>
-            <button class="btn btn-sm btn-danger" onclick="rejectLostItem('${e._id}')"><i class="bi bi-x-lg"></i> Reject</button>` : ''}
+            <button class="btn btn-sm btn-success" onclick="acceptLostItem('${e._id}')" title="Accept"><i class="bi bi-check-lg"></i> Accept</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="rejectLostItem('${e._id}')" title="Reject"><i class="bi bi-x-lg"></i></button>` : ''}
           ${(e.status === 'accepted' || e.status === 'found') ? `
-            <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${e._id}','lost')"><i class="bi bi-check2-all"></i> Claimed</button>
-            <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${e._id}')"><i class="bi bi-trash"></i></button>` : ''}
+            <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${e._id}','lost')" title="Claimed"><i class="bi bi-check2-all"></i> Claimed</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${e._id}')" title="Delete"><i class="bi bi-trash"></i></button>` : ''}
           ${e.status === 'rejected' ? `
-            <button class="btn btn-sm btn-outline-secondary" onclick="acceptLostItem('${e._id}')"><i class="bi bi-arrow-counterclockwise"></i></button>
-            <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${e._id}')"><i class="bi bi-trash"></i></button>` : ''}
+            <button class="btn btn-sm btn-outline-secondary" onclick="acceptLostItem('${e._id}')" title="Re-accept"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${e._id}')" title="Delete"><i class="bi bi-trash"></i></button>` : ''}
           ${e.status === 'claimed' ? '<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Claimed</span>' : ''}
         </div>
       </td>`;
     } else if (isReporter && isOwner) {
       actionsCell = `<td>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-1">
           ${(e.status === 'accepted' || e.status === 'found') ? `<button class="btn btn-sm btn-primary" onclick="markItemClaimed('${e._id}','lost')"><i class="bi bi-check2-all"></i> Mark Claimed</button>` : ''}
           ${e.status === 'claimed' ? '<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Claimed</span>' : ''}
           ${(e.status === 'pending' || e.status === 'lost') ? '<span class="text-muted small fw-bold">Awaiting review</span>' : ''}
@@ -315,10 +413,13 @@ function renderLostTable(sourceItems) {
 
     return `<tr>
       <td class="ps-3"><strong>${e.itemName}</strong></td>
-      <td>${e.category || '-'}</td>
+      <td><span class="text-muted">${e.category || '-'}</span></td>
       <td>${e.location}</td>
-      <td>${e.reportedBy}<br><small class="text-muted">${e.contactNo}</small></td>
-      <td>${new Date(e.date).toLocaleDateString()}</td>
+      <td>
+        <div style="font-weight:600;color:var(--navy);">${e.reportedBy}</div>
+        <div style="font-size:0.75rem;color:var(--slate-light);">${e.contactNo}</div>
+      </td>
+      <td>${new Date(e.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
       <td>${statusBadge(displayStatus)}</td>
       ${actionsCell}
     </tr>`;
@@ -340,11 +441,11 @@ function renderFoundTable(sourceItems) {
     
     if (!isReporter) {
       actionsCell = `<td>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-1">
           ${e.status !== 'claimed' ? 
-            `<button class="btn btn-sm btn-success" onclick="markItemClaimed('${e._id}','found')"><i class="bi bi-check2-all"></i> Claimed</button>` : 
+            `<button class="btn btn-sm btn-success" onclick="markItemClaimed('${e._id}','found')" title="Claimed"><i class="bi bi-check2-all"></i> Claimed</button>` : 
             `<span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Claimed</span>`}
-          <button class="btn btn-sm btn-outline-danger" onclick="deleteFoundItem('${e._id}')"><i class="bi bi-trash"></i></button>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteFoundItem('${e._id}')" title="Delete"><i class="bi bi-trash"></i></button>
         </div>
       </td>`;
     } else if (isOwner && e.status !== 'claimed') {
@@ -355,10 +456,13 @@ function renderFoundTable(sourceItems) {
     
     return `<tr>
       <td class="ps-3"><strong>${e.itemName}</strong></td>
-      <td>${e.category || '-'}</td>
+      <td><span class="text-muted">${e.category || '-'}</span></td>
       <td>${e.foundLocation}</td>
-      <td>${new Date(e.dateFound).toLocaleDateString()}</td>
-      <td>${e.reportedBy}<br><small class="text-muted">${e.contactNo}</small></td>
+      <td>
+        <div style="font-weight:600;color:var(--navy);">${e.reportedBy}</div>
+        <div style="font-size:0.75rem;color:var(--slate-light);">${e.contactNo}</div>
+      </td>
+      <td>${new Date(e.dateFound).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
       <td>${statusBadge(e.status)}</td>
       ${actionsCell}
     </tr>`;
@@ -391,9 +495,9 @@ function renderClaimsTable(sourceItems) {
     if (isOwner || isPrivileged) {
       if (claimStatus !== 'claimed' && claimStatus !== 'rejected') {
         actionsCell = `<td>
-          <div class="d-flex align-items-center gap-2">
-            <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${e._id}','${e._type}')"><i class="bi bi-check2-all"></i> Mark Claimed</button>
-            ${isPrivileged ? `<button class="btn btn-sm btn-outline-danger" onclick="rejectClaimedItem('${e._id}','${e._type}')"><i class="bi bi-x-lg"></i> Reject</button>` : ''}
+          <div class="d-flex align-items-center gap-1">
+            <button class="btn btn-sm btn-primary" onclick="markItemClaimed('${e._id}','${e._type}')"><i class="bi bi-check2-all"></i> Claimed</button>
+            ${isPrivileged ? `<button class="btn btn-sm btn-outline-danger" onclick="rejectClaimedItem('${e._id}','${e._type}')" title="Reject"><i class="bi bi-x-lg"></i></button>` : ''}
           </div>
         </td>`;
       } else if (claimStatus === 'claimed') {
@@ -407,8 +511,11 @@ function renderClaimsTable(sourceItems) {
       <td class="ps-3"><strong>${e.itemName}</strong></td>
       <td><span class="badge ${e._type === 'lost' ? 'bg-danger' : 'bg-success'}">${e._type}</span></td>
       <td>${e._displayLoc || '-'}</td>
-      <td>${e.reportedBy}<br><small class="text-muted">${e.contactNo || ''}</small></td>
-      <td>${new Date(e.date || e.dateFound).toLocaleDateString()}</td>
+      <td>
+        <div style="font-weight:600;color:var(--navy);">${e.reportedBy}</div>
+        <div style="font-size:0.75rem;color:var(--slate-light);">${e.contactNo || ''}</div>
+      </td>
+      <td>${new Date(e.date || e.dateFound).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
       <td>${statusBadge(claimStatus)}</td>
       ${actionsCell}
     </tr>`;
