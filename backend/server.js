@@ -21,13 +21,18 @@ const userRoutes         = require('./routes/userRoutes');
 const claimRoutes        = require('./routes/claimRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const reportRoutes       = require('./routes/reportRoutes');
+const matchRoutes        = require('./routes/matchRoutes');
+const authRoutes         = require('./routes/authRoutes'); // <-- ADDED THIS LINE
 
+// API Endpoints
 app.use('/api/lostItems',     lostItemRoutes);
 app.use('/api/foundItems',    foundItemRoutes);
 app.use('/api/users',         userRoutes);
 app.use('/api/claims',        claimRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports',       reportRoutes);
+app.use('/api/matches',       matchRoutes);
+app.use('/api/auth',          authRoutes); // <-- ADDED THIS LINE
 
 // Test route
 app.get('/', (req, res) => {

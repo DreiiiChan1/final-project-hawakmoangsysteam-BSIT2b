@@ -1,0 +1,147 @@
+/* ═══════════════════════════════════════════════════════════════
+   PAGES.CSS — additive styles for new pages (Notifications,
+   Settings, FAQ). Does not modify styles.css.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── NOTIFICATIONS PAGE ─────────────────────────────────────── */
+
+#notif-list .notif-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border, #E9EDF2);
+  transition: background 0.15s;
+}
+
+#notif-list .notif-row:last-child {
+  border-bottom: none;
+}
+
+#notif-list .notif-row.unread {
+  background: #FFF7ED;
+}
+
+#notif-list .notif-row:hover {
+  background: #F8FAFC;
+}
+
+#notif-list .notif-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+
+#notif-list .notif-icon.lost  { background: #FEF2F2; color: #DC2626; }
+#notif-list .notif-icon.found { background: #F0FDF4; color: #16A34A; }
+#notif-list .notif-icon.claim { background: #EFF6FF; color: #2563EB; }
+#notif-list .notif-icon.system { background: #F1F5F9; color: #475569; }
+
+#notif-list .notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+#notif-list .notif-message {
+  font-size: 0.875rem;
+  color: #0F172A;
+  margin-bottom: 3px;
+  line-height: 1.4;
+}
+
+#notif-list .notif-row.unread .notif-message {
+  font-weight: 600;
+}
+
+#notif-list .notif-meta {
+  font-size: 0.75rem;
+  color: #94A3B8;
+}
+
+#notif-list .notif-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+#notif-list .notif-actions .btn {
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  border-radius: 6px;
+}
+
+/* ── SETTINGS PAGE ──────────────────────────────────────────── */
+
+.settings-field {
+  margin-bottom: 16px;
+}
+
+.settings-field label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.settings-value {
+  font-size: 0.9rem;
+  color: #0F172A;
+  font-weight: 500;
+}
+
+.settings-note {
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  color: #9A3412;
+  margin-top: 8px;
+}
+
+/* ── FAQ PAGE ───────────────────────────────────────────────── */
+
+#faq-accordion .accordion-item {
+  border: 1px solid #E9EDF2;
+  border-radius: 10px !important;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+#faq-accordion .accordion-button {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #0F172A;
+  background: #FFFFFF;
+  padding: 16px 20px;
+}
+
+#faq-accordion .accordion-button:not(.collapsed) {
+  background: #FFF7ED;
+  color: #EA6A0A;
+  box-shadow: none;
+}
+
+#faq-accordion .accordion-button:focus {
+  box-shadow: none;
+  border-color: #FED7AA;
+}
+
+#faq-accordion .accordion-body {
+  font-size: 0.875rem;
+  color: #475569;
+  line-height: 1.6;
+  padding: 16px 20px;
+}
+
+#faq-accordion .accordion-body strong {
+  color: #0F172A;
+}

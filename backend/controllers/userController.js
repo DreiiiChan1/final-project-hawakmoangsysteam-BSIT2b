@@ -11,9 +11,14 @@ exports.getAllUsers = async (req, res) => {
 
 exports.loginUser = async (req, res) => {
   try {
-    const { email, password, role } = req.body;
-    const user = await User.findOne({ email, password, role });
+    // 1. Only extract email and password (role is no longer sent from frontend)
+    const { email, password } = req.body;
+    
+    // 2. Find user by email and password
+    const user = await User.findOne({ email, password });
+    
     if (!user) return res.status(401).json({ message: 'Invalid credentials' });
+    
     res.json({
       _id:      user._id,
       name:     user.name,
@@ -58,6 +63,24 @@ exports.deleteUser = async (req, res) => {
   try {
     await User.findByIdAndDelete(req.params.id);
     res.json({ message: 'User deleted' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};
+
+exports.updatePassword = async (req, res) => {
+  try {
+    const { email, newPassword } = req.body;
+    
+    // Find the user by email
+    const user = await User.findOne({ email });
+    if (!user) return res.status(404).json({ message: 'User not found' });
+
+    // Update the password
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ message: 'Password updated successfully' });
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

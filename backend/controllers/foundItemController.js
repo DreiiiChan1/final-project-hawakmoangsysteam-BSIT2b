@@ -1,4 +1,5 @@
 const FoundItem = require('../models/FoundItem');
+const matchingService = require('../services/matchingService');
 
 exports.getAllFoundItems = async (req, res) => {
   try {
@@ -23,6 +24,18 @@ exports.createFoundItem = async (req, res) => {
   try {
     const item  = new FoundItem(req.body);
     const saved = await item.save();
+
+    // Auto-match with lost items in the background
+    matchingService.autoMatchNewFoundItem(saved._id)
+      .then(matches => {
+        if (matches.length > 0) {
+          console.log(`✅ Found ${matches.length} potential match(es) for found item: ${saved.itemName}`);
+        }
+      })
+      .catch(err => {
+        console.error('Error in auto-matching:', err.message);
+      });
+
     res.status(201).json(saved);
   } catch (err) {
     res.status(400).json({ message: err.message });
