@@ -12,86 +12,144 @@
 </head>
 <body>
 
-<!-- ══════════════════════ LOGIN SCREEN ══════════════════════ -->
+<!-- ══════════════════════ LOGIN / REGISTER SCREEN ══════════════════════ -->
 <div id="login-screen">
-  <div class="login-left">
-    <div class="login-brand">
-      <i class="bi bi-search-heart-fill me-2"></i>Lost &amp; Found
+  <div class="login-floating-card">
+    
+    <div class="login-brand-header">
+      <div class="login-icon-bg"><i class="bi bi-search-heart-fill"></i></div>
+      <h2>Lost &amp; Found</h2>
+      <p>Campus Item Recovery System</p>
     </div>
-    <p class="login-tagline">Campus Item Recovery System</p>
-    <div class="login-art">
-      <div class="art-card">
-        <i class="bi bi-arrow-down-circle-fill"></i>
-        <strong>Lost Items</strong><span>Report &amp; track</span>
-      </div>
-      <div class="art-card">
-        <i class="bi bi-arrow-up-circle-fill"></i>
-        <strong>Found Items</strong><span>Log &amp; notify</span>
-      </div>
-      <div class="art-card">
-        <i class="bi bi-file-earmark-check-fill"></i>
-        <strong>Claims</strong><span>Verify &amp; release</span>
-      </div>
-      <div class="art-card">
-        <i class="bi bi-people-fill"></i>
-        <strong>Users</strong><span>Manage roles</span>
-      </div>
-    </div>
-  </div>
 
-  <div class="login-right">
-    <h2>Welcome back</h2>
-    <p class="sub">Sign in to access the system</p>
-
-    <form id="login-form" action="#" method="POST" onsubmit="event.preventDefault(); doLogin();">
-      <div class="mb-3">
-        <label class="form-label" for="l-email">Email Address</label>
-        <input id="l-email" name="email" type="email" class="form-control" placeholder="Enter your email" autocomplete="username" required>
-      </div>
-
-      <div class="mb-1">
-        <label class="form-label" for="l-pass">Password</label>
-        <div class="position-relative">
-          <input id="l-pass" name="password" type="password" class="form-control pe-5" placeholder="Enter your password" autocomplete="current-password" required>
-          <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-1 p-1 text-secondary" onclick="togglePass()" style="font-size:1rem;line-height:1;border:none;background:none;">
-            <i class="bi bi-eye" id="pass-eye"></i>
-          </button>
+    <div id="view-login">
+      <form id="login-form" action="#" method="POST" onsubmit="event.preventDefault(); doLogin();" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="l-email">Email Address</label>
+          <input id="l-email" name="email" type="email" class="form-control" placeholder="Enter your email" autocomplete="username">
         </div>
-      </div>
 
-      <div class="login-error" id="login-error" style="display: none;">
-        <i class="bi bi-exclamation-circle me-1"></i>
-        <span id="login-error-msg">Invalid credentials.</span>
-      </div>
+        <div class="mb-1">
+          <label class="form-label" for="l-pass">Password</label>
+          <div class="position-relative">
+            <input id="l-pass" name="password" type="password" class="form-control pe-5" placeholder="Enter your password" autocomplete="current-password">
+            <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-1 p-1 text-secondary" onclick="togglePass('l-pass', 'pass-eye')" style="font-size:1rem;line-height:1;border:none;background:none;">
+              <i class="bi bi-eye" id="pass-eye"></i>
+            </button>
+          </div>
+        </div>
 
-      <button type="submit" class="btn-login mt-3">
-        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
-      </button>
-      
-      <!-- Google Sign In Button -->
-      <button type="button" onclick="handleGoogleLogin()" class="btn btn-outline-secondary w-100 mt-3 d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; border: 1.5px solid var(--border); padding: 10px; font-weight: 600; color: var(--slate); background: white; font-size: 0.9rem;">
+        <div class="login-error" id="login-error" style="display: none;">
+          <i class="bi bi-exclamation-circle me-1"></i>
+          <span id="login-error-msg">Invalid credentials.</span>
+        </div>
+
+        <button type="submit" class="btn-login mt-3">
+          <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+        </button>
+      </form>
+
+      <div class="login-divider"><span>or</span></div>
+
+      <button type="button" onclick="handleGoogleLogin()" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2" style="border-radius: 9px; border: 1.5px solid var(--border); padding: 10px; font-weight: 600; color: var(--slate); background: white; font-size: 0.9rem;">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="Google logo">
         Sign in with Google
       </button>
-    </form>
 
-    <div class="login-hint" id="demo-hint" style="display:none;">
-      <strong>Demo Credentials</strong><br>
-      Admin / Staff: admin@lfms.com / admin123<br>
-      Reporter: jsantos@mail.com / report123
+      <div class="login-switch mt-4 text-center">
+        <span class="text-secondary" style="font-size: 0.85rem;">Don't have an account?</span>
+        <button type="button" class="btn btn-link p-0 ms-1 fw-bold text-primary" style="text-decoration: none; font-size: 0.85rem;" onclick="toggleAuthView('register')">Create one now</button>
+      </div>
     </div>
+
+    <div id="view-register" style="display: none;">
+      <form id="register-form" action="#" method="POST" onsubmit="event.preventDefault(); doRegister();" novalidate>
+        
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <label class="form-label" for="reg-name">Full Name <span class="req">*</span></label>
+            <input id="reg-name" type="text" class="form-control" placeholder="John Doe">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="reg-student-id">Student ID <span class="req">*</span></label>
+            <input id="reg-student-id" type="text" class="form-control" placeholder="2024-00123">
+          </div>
+        </div>
+
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <label class="form-label" for="reg-course">Course/Program <span class="req">*</span></label>
+            <input id="reg-course" type="text" class="form-control" placeholder="BS Computer Science">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="reg-contact">Contact Number <span class="req">*</span></label>
+            <input id="reg-contact" type="text" class="form-control" placeholder="0912 345 6789">
+          </div>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label" for="reg-social">Social Media (FB/LinkedIn)</label>
+          <input id="reg-social" type="text" class="form-control" placeholder="facebook.com/johndoe (Optional)">
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label" for="reg-email">Email Address <span class="req">*</span></label>
+          <input id="reg-email" type="email" class="form-control" placeholder="student@university.edu">
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" for="reg-pass">Password <span class="req">*</span></label>
+            <div class="position-relative">
+              <input id="reg-pass" type="password" class="form-control pe-5" placeholder="At least 6 chars">
+              <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-1 p-1 text-secondary" onclick="togglePass('reg-pass', 'reg-pass-eye')" style="font-size:1rem;line-height:1;border:none;background:none;">
+                <i class="bi bi-eye" id="reg-pass-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="reg-confirm">Confirm Password <span class="req">*</span></label>
+            <input id="reg-confirm" type="password" class="form-control" placeholder="Retype password">
+          </div>
+        </div>
+
+        <div class="login-error" id="register-error" style="display: none;">
+          <i class="bi bi-exclamation-circle me-1"></i>
+          <span id="register-error-msg">Error</span>
+        </div>
+
+        <button type="submit" class="btn-login" style="background: var(--success); box-shadow: 0 4px 14px rgba(22,163,74,0.32);">
+          <i class="bi bi-person-plus-fill me-2"></i>Create Account
+        </button>
+      </form>
+
+      <div class="login-switch mt-4 text-center">
+        <span class="text-secondary" style="font-size: 0.85rem;">Already have an account?</span>
+        <button type="button" class="btn btn-link p-0 ms-1 fw-bold text-primary" style="text-decoration: none; font-size: 0.85rem;" onclick="toggleAuthView('login')">Sign In</button>
+      </div>
+    </div>
+
   </div>
 </div>
 
 <!-- ══════════════════════ APP SCREEN ══════════════════════ -->
 <div id="app-screen">
-  <div class="app-container">
+  
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleMobileSidebar()"></div>
 
-    <!-- SIDEBAR -->
+  <div class="app-container">
     <div class="sidebar">
       <div class="sidebar-brand">
-        <i class="bi bi-search-heart-fill" style="color:#f97316;font-size:1.6rem;"></i>
-        <div class="sidebar-title">Lost &amp; Found<br>Management<br>System</div>
+        <div class="sidebar-brand-left">
+          <i class="bi bi-search-heart-fill"></i>
+          <div class="sidebar-title">Lost &amp; Found<br>Management<br>System</div>
+        </div>
+        <button class="sidebar-toggle-btn desktop-only-toggle" onclick="toggleDesktopSidebar()" title="Toggle Sidebar">
+          <i class="bi bi-list" id="sidebar-toggle-icon-inner"></i>
+        </button>
+        <button class="sidebar-toggle-btn mobile-only-toggle" onclick="toggleMobileSidebar()" title="Close Sidebar">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
 
       <div class="nav-section">Main menu</div>
@@ -101,6 +159,7 @@
       <a class="nav-link" data-page="matches"><i class="bi bi-link-45deg"></i> <span>Matches</span><span class="nav-count-badge blue" id="nb-matches">0</span></a>
       <a class="nav-link" data-page="claims"><i class="bi bi-file-earmark-check"></i> <span>Claims Items</span><span class="nav-count-badge blue" id="nb-claims">0</span></a>
       <a class="nav-link admin-only" data-page="users"><i class="bi bi-people"></i> <span>Users</span></a>
+      <a class="nav-link admin-only" data-page="reports"><i class="bi bi-file-earmark-bar-graph"></i> <span>Reports</span></a>
 
       <div class="sidebar-account">
         <div class="nav-section">Account</div>
@@ -110,42 +169,40 @@
       </div>
     </div>
 
-    <!-- MAIN WRAPPER -->
     <div class="main-wrapper">
-
-      <!-- TOP BAR -->
       <div class="top-bar">
-        
-        <!-- DYNAMIC GREETING -->
-        <div class="topbar-welcome">
-          <div class="topbar-date" id="topbar-date">Loading date...</div>
-          <div class="topbar-greeting" id="topbar-greeting">Welcome back</div>
+        <button class="mobile-menu-btn btn btn-light me-2" onclick="toggleMobileSidebar()" style="border: 1.5px solid var(--border); padding: 4px 10px;">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <div class="desktop-only-welcome">
+          <div class="dashboard-title" style="font-size: 1.25rem; margin: 0;">
+            <span class="text-primary">Dashboard</span><span class="text-secondary"> Overview</span>
+          </div>
         </div>
-
         <div class="topbar-right">
           <div class="topbar-bell" onclick="navigateTo('notifications')" title="Notifications"><i class="bi bi-bell"></i></div>
           <span class="readonly-badge" id="readonly-badge" style="display:none;">View Only</span>
-          <div class="topbar-user-pill">
+          
+          <div class="topbar-user-pill" onclick="navigateTo('settings')" style="cursor: pointer;" title="Edit Profile">
             <div class="topbar-avatar" id="nav-avatar"></div>
             <div class="topbar-user-info">
               <span class="topbar-user-name" id="nav-username"></span>
               <span class="topbar-user-role" id="nav-role-badge"></span>
             </div>
           </div>
+          
           <button class="btn btn-outline-secondary btn-sm ms-1" onclick="doLogout()" style="border:none;" title="Logout"><i class="bi bi-box-arrow-right fs-5"></i></button>
         </div>
       </div>
 
-      <!-- MAIN CONTENT -->
       <div class="main-content">
-
         <!-- ── DASHBOARD PAGE ── -->
         <div id="page-dashboard" class="page active">
-          
-          <div class="dash-head" style="margin-bottom: 24px;">
+          <div class="dash-head" style="margin-bottom: 24px; align-items: flex-end;">
             <div>
-              <div class="dashboard-title"><span class="text-primary">Dashboard</span><span class="text-secondary"> Overview</span></div>
-              <p class="dash-welcome">Welcome back! Here's your system analytics today.</p>
+              <div class="topbar-date" id="topbar-date" style="font-size: 0.85rem; color: var(--slate-light); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">Loading date...</div>
+              <div class="topbar-greeting" id="topbar-greeting" style="font-size: 1.8rem; color: var(--navy); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2;">Welcome back</div>
+              <p class="dash-welcome" style="margin-top: 8px; margin-bottom: 0;">Here's your system analytics today.</p>
             </div>
             <div class="dash-actions">
               <button class="btn-found-items write-only" onclick="openModal('add-item','found')"><i class="bi bi-plus-lg"></i> Add Found Item</button>
@@ -153,7 +210,6 @@
             </div>
           </div>
 
-          <!-- Analytics Metric Cards -->
           <div class="metric-cards-row">
             <div class="metric-card">
               <div class="metric-card-icon red"><i class="bi bi-exclamation-circle-fill"></i></div>
@@ -189,7 +245,6 @@
             </div>
           </div>
 
-          <!-- Analytics Row 1: Doughnut & Top Locations -->
           <div class="analytics-grid-2col">
             <div class="dash-panel-card" style="padding: 24px;">
               <h5 style="font-weight: 800; margin-bottom: 20px; font-family:'Sora',sans-serif;">Item Status</h5>
@@ -205,7 +260,6 @@
             </div>
           </div>
 
-          <!-- Analytics Row 2: Trend Chart -->
           <div class="dash-panel-card" style="padding: 24px; margin-top: 24px; margin-bottom: 24px;">
             <h5 style="font-weight: 800; margin-bottom: 20px; font-family:'Sora',sans-serif;">7-Day Activity Trend</h5>
             <div style="position: relative; height: 200px; width: 100%;">
@@ -213,7 +267,6 @@
             </div>
           </div>
 
-          <!-- Analytics Row 3: Feed & Table -->
           <div class="analytics-grid">
             <div class="dash-panel-card">
               <div class="dash-panel-header" style="display: flex; justify-content: space-between; align-items: center;">
@@ -226,68 +279,166 @@
             <div class="dash-panel-card">
               <div class="dash-panel-header">Recent Reports</div>
               <div class="dash-scroll" style="overflow-x: auto; max-height: 350px;">
-                <table class="table table-hover mb-0">
-                  <thead class="table-light">
-                    <tr>
-                      <th class="ps-3" style="font-size:0.78rem;">Item</th>
-                      <th style="font-size:0.78rem;">Status</th>
-                      <th style="font-size:0.78rem;">Date</th>
-                    </tr>
-                  </thead>
-                  <tbody id="dash-recent"></tbody>
-                </table>
+                <div class="table-responsive">
+                  <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th class="ps-3" style="font-size:0.78rem;">Item</th>
+                        <th style="font-size:0.78rem;">Status</th>
+                        <th style="font-size:0.78rem;">Date</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-recent"></tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
-
         </div>
 
         <!-- ── LOST ITEMS PAGE ── -->
         <div id="page-lost" class="page">
           <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">Lost <span class="text-secondary fw-normal">Items</span></h4>
-          <div class="d-flex gap-2 mb-3"><input type="text" id="lost-search" class="form-control" style="max-width:300px" placeholder="Search lost items..."><button class="btn btn-danger write-only" onclick="openModal('add-item','lost')"><i class="bi bi-plus-lg me-1"></i>Report Lost Item</button></div>
-          <div class="d-flex gap-2 mb-3" id="lost-filters"><button class="btn btn-sm btn-primary active-filter" onclick="setFilter('lost','all',this)">All</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','pending',this)">Pending</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','accepted',this)">Accepted</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','rejected',this)">Rejected</button></div>
-          <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0"><table class="table table-hover mb-0"><thead class="table-light">
-            <tr>
-              <th class="ps-3">Item</th><th>Category</th><th>Location</th><th>Reporter</th><th>Date</th><th>Status</th><th class="actions-col-header">Actions</th>
-            </tr>
-          </thead><tbody id="tbl-lost"></tbody></table></div></div>
+          <div class="d-flex gap-2 mb-3 flex-wrap"><input type="text" id="lost-search" class="form-control" style="max-width:300px" placeholder="Search lost items..."><button class="btn btn-danger write-only" onclick="openModal('add-item','lost')"><i class="bi bi-plus-lg me-1"></i>Report Lost Item</button></div>
+          <div class="d-flex gap-2 mb-3 flex-wrap" id="lost-filters"><button class="btn btn-sm btn-primary active-filter" onclick="setFilter('lost','all',this)">All</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','pending',this)">Pending</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','accepted',this)">Accepted</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('lost','rejected',this)">Rejected</button></div>
+          <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0"><thead class="table-light">
+                <tr>
+                  <th class="ps-3">Item</th><th>Category</th><th>Location</th><th>Reporter</th><th>Date</th><th>Status</th><th class="actions-col-header">Actions</th>
+                </tr>
+              </thead><tbody id="tbl-lost"></tbody></table>
+            </div>
+          </div></div>
         </div>
 
         <!-- ── FOUND ITEMS PAGE ── -->
         <div id="page-found" class="page">
           <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">Found <span class="text-secondary fw-normal">Items</span></h4>
-          <div class="d-flex gap-2 mb-3"><input type="text" id="found-search" class="form-control" style="max-width:300px" placeholder="Search found items..."><button class="btn btn-success write-only" onclick="openModal('add-item','found')"><i class="bi bi-plus-lg me-1"></i>Log Found Item</button></div>
-          <div class="d-flex gap-2 mb-3" id="found-filters"><button class="btn btn-sm btn-primary active-filter" onclick="setFilter('found','all',this)">All</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','unclaimed',this)">Unclaimed</button><button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','claimed',this)">Claimed</button></div>
-          <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0"><table class="table table-hover mb-0"><thead class="table-light">
-            <tr>
-              <th class="ps-3">Item</th><th>Category</th><th>Location</th><th>Date Found</th><th>Reporter</th><th>Status</th><th class="found-actions-col-header">Actions</th>
-            </tr>
-          </thead><tbody id="tbl-found"></tbody></table></div></div>
+          <div class="d-flex gap-2 mb-3 flex-wrap">
+            <input type="text" id="found-search" class="form-control" style="max-width:300px" placeholder="Search found items...">
+            <button class="btn btn-success write-only" onclick="openModal('add-item','found')"><i class="bi bi-plus-lg me-1"></i>Log Found Item</button>
+          </div>
+
+          <div id="found-handover-banner" class="alert alert-info" style="display:none; border-radius:10px; margin-bottom:16px; border:1px solid #BAE6FD; background:#F0F9FF; color:#0369A1;">
+            <i class="bi bi-box-arrow-in-down me-2"></i>
+            <strong><span id="found-handover-count">0</span></strong> item(s) awaiting handover to the office. Confirm receipt to enable matching and claiming.
+          </div>
+
+          <div class="d-flex gap-2 mb-3 flex-wrap" id="found-filters">
+            <button class="btn btn-sm btn-primary active-filter" onclick="setFilter('found','all',this)">All</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','pending_handover',this)">Pending Handover</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','unclaimed',this)">Unclaimed</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="setFilter('found','claimed',this)">Claimed</button>
+          </div>
+
+          <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0"><thead class="table-light">
+                <tr>
+                  <th class="ps-3">Item</th><th>Category</th><th>Location</th><th>Date Found</th><th>Reporter</th><th>Status</th><th class="found-actions-col-header">Actions</th>
+                </tr>
+              </thead><tbody id="tbl-found"></tbody></table>
+            </div>
+          </div></div>
         </div>
 
         <!-- ── CLAIMS PAGE ── -->
         <div id="page-claims" class="page">
           <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">Item <span class="text-secondary fw-normal">Claims</span></h4>
-          <div class="d-flex gap-2 mb-3"><input type="text" id="claims-search" class="form-control" style="max-width:300px" placeholder="Search..."><button id="btn-new-claim" class="btn btn-primary" onclick="openModal('add-claim')"><i class="bi bi-plus-lg me-1"></i>New Claim</button></div>
-          <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0"><table class="table table-hover mb-0"><thead class="table-light">
-            <tr>
-              <th class="ps-3">Item</th><th>Type</th><th>Location</th><th>Reporter</th><th>Date</th><th>Status</th><th>Actions</th>
-            </tr>
-          </thead><tbody id="tbl-claims"></tbody></table></div></div>
+          <div class="d-flex gap-2 mb-3 flex-wrap">
+            <input type="text" id="claims-search" class="form-control" style="max-width:300px" placeholder="Search claims...">
+            <button id="btn-new-claim" class="btn btn-primary" onclick="openModal('add-claim')">
+              <i class="bi bi-plus-lg me-1"></i>New Claim
+            </button>
+          </div>
+          <div class="d-flex gap-2 mb-3 flex-wrap" id="claim-filters">
+            <button class="btn btn-sm btn-primary active-filter claim-filter-btn" onclick="setClaimFilter('all',this)">All</button>
+            <button class="btn btn-sm btn-outline-secondary claim-filter-btn" onclick="setClaimFilter('pending',this)">Pending</button>
+            <button class="btn btn-sm btn-outline-secondary claim-filter-btn" onclick="setClaimFilter('approved',this)">Approved</button>
+            <button class="btn btn-sm btn-outline-secondary claim-filter-btn" onclick="setClaimFilter('rejected',this)">Rejected</button>
+          </div>
+          <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0"><thead class="table-light">
+                <tr>
+                  <th class="ps-3">Item</th><th>Claimant</th><th>Contact</th><th>Proof</th>
+                  <th>Submitted</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead><tbody id="tbl-claims"></tbody></table>
+            </div>
+          </div></div>
         </div>
 
         <!-- ── USERS PAGE ── -->
         <div id="page-users" class="page">
           <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">System <span class="text-secondary fw-normal">Users</span></h4>
-          <div class="d-flex gap-2 mb-3"><input type="text" id="users-search" class="form-control" style="max-width:300px" placeholder="Search users..."><button class="btn btn-primary" onclick="openModal('add-user')"><i class="bi bi-plus-lg me-1"></i>Add User</button></div>
-          <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0"><table class="table table-hover mb-0"><thead class="table-light"><tr><th class="ps-3">Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="tbl-users"></tbody></table></div></div>
+          <div class="d-flex gap-2 mb-3 flex-wrap"><input type="text" id="users-search" class="form-control" style="max-width:300px" placeholder="Search users..."><button class="btn btn-primary" onclick="openModal('add-user')"><i class="bi bi-plus-lg me-1"></i>Add User</button></div>
+          <div class="card border-0 shadow-sm rounded-3"><div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0"><thead class="table-light"><tr><th class="ps-3">Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="tbl-users"></tbody></table>
+            </div>
+          </div></div>
+        </div>
+
+        <!-- ── REPORTS PAGE ── -->
+        <div id="page-reports" class="page">
+          <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">System <span class="text-secondary fw-normal">Reports</span></h4>
+          <div class="row g-3 mb-4">
+            <div class="col-lg-5">
+              <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                  <h6 class="mb-3" style="font-family:'Sora',sans-serif;"><i class="bi bi-plus-circle me-2 text-primary"></i>Generate Report</h6>
+                  <div class="mb-3">
+                    <label class="form-label">Report Type</label>
+                    <select id="report-type" class="form-select">
+                      <option value="lost">Lost Items</option>
+                      <option value="found">Found Items</option>
+                      <option value="claims">Claims</option>
+                      <option value="users">Users</option>
+                    </select>
+                  </div>
+                  <div class="row g-2 mb-3">
+                    <div class="col-6">
+                      <label class="form-label">From</label>
+                      <input type="date" id="report-start" class="form-control">
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label">To</label>
+                      <input type="date" id="report-end" class="form-control">
+                    </div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button class="btn btn-primary flex-fill" onclick="generateReport()"><i class="bi bi-file-earmark-plus me-1"></i>Generate</button>
+                    <button class="btn btn-outline-secondary" onclick="exportReportCSV()" title="Export CSV"><i class="bi bi-download"></i></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body p-0">
+                  <div class="dash-panel-header">Report History</div>
+                  <div class="table-responsive" style="max-height:400px; overflow-y:auto;">
+                    <table class="table table-hover mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th class="ps-3">Type</th><th>Period</th><th>Summary</th><th>Generated</th><th></th>
+                        </tr>
+                      </thead>
+                      <tbody id="tbl-reports"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- ── MATCHES PAGE ── -->
         <div id="page-matches" class="page">
           <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;">Item <span class="text-secondary fw-normal">Matches</span></h4>
-          <div class="d-flex gap-2 mb-3"><button class="btn btn-sm btn-primary active-filter match-filter-btn" onclick="setMatchFilter('all',this)">All Matches</button><button class="btn btn-sm btn-outline-secondary match-filter-btn" onclick="setMatchFilter('pending',this)">Pending</button><button class="btn btn-sm btn-outline-secondary match-filter-btn" onclick="setMatchFilter('confirmed',this)">Confirmed</button><button class="btn btn-sm btn-outline-secondary match-filter-btn" onclick="setMatchFilter('rejected',this)">Rejected</button></div>
+          <div class="d-flex gap-2 mb-3 flex-wrap"><button class="btn btn-sm btn-primary active-filter match-filter-btn" onclick="setMatchFilter('all',this)">All Matches</button><button class="btn btn-sm btn-outline-secondary match-filter-btn" onclick="setMatchFilter('pending',this)">Pending</button><button class="btn btn-sm btn-outline-secondary match-filter-btn" onclick="setMatchFilter('confirmed',this)">Confirmed</button><button class="btn btn-sm btn-outline-secondary match-filter-btn" onclick="setMatchFilter('rejected',this)">Rejected</button></div>
           <div id="matches-container" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3"></div>
           <div id="no-matches" style="display:none; text-align:center; padding:4rem 2rem;"><i class="bi bi-link-45deg" style="font-size:4rem; color:#cbd5e1;"></i><h5 class="mt-3 mb-2">No Matches Found</h5></div>
         </div>
@@ -303,17 +454,49 @@
         <div id="page-settings" class="page">
           <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;"><span class="text-primary">Settings</span></h4>
           <div class="row g-3">
+            
             <div class="col-md-7">
               <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body p-4">
-                  <h6 class="mb-3" style="font-family:'Sora',sans-serif;"><i class="bi bi-person-circle me-2 text-primary"></i>Profile Information</h6>
-                  <div class="settings-field"><label>Name</label><div id="settings-name" class="settings-value">—</div></div>
-                  <div class="settings-field"><label>Email</label><div id="settings-email" class="settings-value">—</div></div>
-                  <div class="settings-field"><label>Role</label><div id="settings-role" class="settings-value">—</div></div>
-                  <div class="settings-note"><i class="bi bi-info-circle me-1"></i>Profile editing coming soon.</div>
+                  <h6 class="mb-4" style="font-family:'Sora',sans-serif;"><i class="bi bi-person-lines-fill me-2 text-primary"></i>Edit Profile Information</h6>
+                  
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label" style="font-size:0.75rem; font-weight:600;">Full Name</label>
+                      <input type="text" id="edit-name" class="form-control" placeholder="Your Name">
+                    </div>
+                    
+                    <div class="col-md-6">
+                      <label class="form-label" style="font-size:0.75rem; font-weight:600;">Email Address (Read-Only)</label>
+                      <input type="email" id="edit-email" class="form-control" style="background: #F1F5F9 !important; cursor: not-allowed;" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label" style="font-size:0.75rem; font-weight:600;">Student ID</label>
+                      <input type="text" id="edit-student-id" class="form-control" placeholder="e.g. 2024-00123">
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label" style="font-size:0.75rem; font-weight:600;">Course/Program</label>
+                      <input type="text" id="edit-course" class="form-control" placeholder="e.g. BS Computer Science">
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label" style="font-size:0.75rem; font-weight:600;">Contact Number</label>
+                      <input type="text" id="edit-contact" class="form-control" placeholder="e.g. 0912 345 6789">
+                    </div>
+
+                    <div class="col-md-6">
+                      <label class="form-label" style="font-size:0.75rem; font-weight:600;">Social Media</label>
+                      <input type="text" id="edit-social" class="form-control" placeholder="e.g. facebook.com/johndoe">
+                    </div>
+                  </div>
+
+                  <button class="btn btn-primary w-100 mt-4" onclick="saveProfile()"><i class="bi bi-save me-1"></i>Save Changes</button>
                 </div>
               </div>
             </div>
+
             <div class="col-md-5">
               <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body p-4">
@@ -323,10 +506,11 @@
                     <label class="form-label" style="font-size:0.8rem; font-weight:600;">New Password</label>
                     <input type="password" id="settings-new-password" class="form-control" placeholder="Enter new password">
                   </div>
-                  <button class="btn btn-primary w-100" onclick="savePassword()"><i class="bi bi-save me-1"></i>Save Password</button>
+                  <button class="btn btn-primary w-100" onclick="savePassword()"><i class="bi bi-shield-check me-1"></i>Update Password</button>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
 
@@ -335,15 +519,16 @@
           <h4 class="fw-bold mb-4" style="font-family:'Sora',sans-serif;"><span class="text-primary">FAQ</span></h4>
           <div class="row g-3"><div class="col-lg-9"><div class="accordion" id="faq-accordion"><div class="accordion-item"><h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-1">How does the matching work?</button></h2><div id="faq-1" class="accordion-collapse collapse" data-bs-parent="#faq-accordion"><div class="accordion-body">It calculates a similarity score using item name (30%), category (15%), description (35%), location (10%), and date proximity (10%).</div></div></div></div></div></div>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
 
-      </div><!-- /main-content -->
-    </div><!-- /main-wrapper -->
-  </div><!-- /app-container -->
-</div><!-- /app-screen -->
+<!-- ══════════════════════ MODALS ══════════════════════ -->
 
-<!-- ══════════════════════ MODAL: REPORT ITEM ══════════════════════ -->
+<!-- MODAL: ADD ITEM (Lost / Found) -->
 <div class="modal fade" id="modal-add-item" tabindex="-1">
-  <div class="modal-dialog modal-lg">
+  <div class="modal-dialog modal-lg modal-fullscreen-sm-down">
     <div class="modal-content border-0 shadow" style="border-radius:14px;overflow:hidden;">
       <div id="modal-item-header-lost" class="modal-item-header-lost">
         <div class="d-flex justify-content-between align-items-start">
@@ -363,8 +548,22 @@
             <div class="modal-form-group"><label for="fi-name">Item Name <span class="req">*</span></label><input id="fi-name" name="itemName" type="text" class="form-control" required></div>
             <div class="modal-form-group"><label for="fi-cat">Category <span class="req">*</span></label><select id="fi-cat" name="category" class="form-select" required><option value="" disabled selected>Select</option><option value="Electronics">Electronics</option><option value="Accessories">Accessories</option><option value="Documents">Documents</option><option value="Clothing">Clothing</option><option value="Keys">Keys</option><option value="Bags">Bags</option><option value="Other">Other</option></select></div>
           </div>
-          <div class="modal-form-group"><label for="fi-loc">Location <span class="req">*</span></label><input id="fi-loc" name="location" type="text" class="form-control" required></div>
+          
+          <div class="modal-form-group">
+            <label for="fi-loc">Location <span class="req">*</span></label>
+            <select id="fi-loc" name="location" class="form-select" required>
+              <option value="" disabled selected>Select Location</option>
+              <option value="Library">Library</option>
+              <option value="Cafeteria">Cafeteria</option>
+              <option value="Student Lounge">Student Lounge</option>
+              <option value="Gym Locker Room">Gym Locker Room</option>
+              <option value="Parking Lot">Parking Lot</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
           <div class="modal-form-row"><div class="modal-form-group"><label for="fi-date">Date <span class="req">*</span></label><input id="fi-date" name="date" type="date" class="form-control" required></div></div>
+          
           <div class="modal-form-group"><label for="fi-desc">Description <span class="req">*</span></label><textarea id="fi-desc" name="description" class="form-control" rows="3" required></textarea></div>
         </div>
         <div class="d-flex justify-content-between align-items-center px-4 pb-4">
@@ -376,9 +575,9 @@
   </div>
 </div>
 
-<!-- ══════════════════════ MODAL: NEW CLAIM ══════════════════════ -->
+<!-- MODAL: ADD CLAIM -->
 <div class="modal fade" id="modal-add-claim" tabindex="-1">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-fullscreen-sm-down">
     <div class="modal-content border-0 shadow" style="border-radius:14px;overflow:hidden;">
       <div style="background:#fff7ed;border-bottom:2px solid #fed7aa;padding:16px 20px;border-radius:14px 14px 0 0;">
         <div class="d-flex justify-content-between">
@@ -402,9 +601,9 @@
   </div>
 </div>
 
-<!-- ══════════════════════ MODAL: ADD USER ══════════════════════ -->
+<!-- MODAL: ADD USER -->
 <div class="modal fade" id="modal-add-user" tabindex="-1">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-fullscreen-sm-down">
     <div class="modal-content border-0 shadow" style="border-radius:14px;overflow:hidden;">
       <div style="background:#1a3a6b;padding:16px 20px;border-radius:14px 14px 0 0;">
         <div class="d-flex justify-content-between align-items-center">
@@ -427,11 +626,10 @@
   </div>
 </div>
 
-<!-- ══════════════════════ MODAL: ONBOARDING PASSWORD ══════════════════════ -->
+<!-- MODAL: SET PASSWORD (onboarding after Google sign-in) -->
 <div class="modal fade" id="modal-set-password" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
-  <div class="modal-dialog modal-dialog-centered">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
     <div class="modal-content border-0 shadow" style="border-radius:16px; overflow:hidden;">
-      
       <div style="background: #1a3a6b; padding: 24px; text-align: center;">
         <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
           <i class="bi bi-shield-lock-fill" style="font-size: 1.8rem; color: #60A5FA;"></i>
@@ -439,8 +637,35 @@
         <h4 style="color: white; font-family: 'Sora', sans-serif; font-weight: 800; margin: 0;">Almost there!</h4>
         <p style="color: #94A3B8; font-size: 0.9rem; margin: 8px 0 0;">Create a password for your account so you can also log in the standard way.</p>
       </div>
+      <div class="modal-form-body" style="padding: 24px 32px;">
+        
+        <div class="modal-form-group">
+          <label for="onboard-name">Full Name <span class="req">*</span></label>
+          <input type="text" id="onboard-name" class="form-control" placeholder="Enter your full name" required>
+        </div>
 
-      <div class="modal-form-body" style="padding: 32px;">
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" style="font-size:0.7rem; font-weight:600;">Student ID <span class="req">*</span></label>
+            <input type="text" id="onboard-student-id" class="form-control" placeholder="e.g. 2024-00123" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" style="font-size:0.7rem; font-weight:600;">Course <span class="req">*</span></label>
+            <input type="text" id="onboard-course" class="form-control" placeholder="e.g. BS Computer Science" required>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label" style="font-size:0.7rem; font-weight:600;">Contact No <span class="req">*</span></label>
+            <input type="text" id="onboard-contact" class="form-control" placeholder="e.g. 0912 345 6789" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" style="font-size:0.7rem; font-weight:600;">Social Media</label>
+            <input type="text" id="onboard-social" class="form-control" placeholder="e.g. facebook.com/johndoe">
+          </div>
+        </div>
+
         <div class="modal-form-group">
           <label for="onboard-new-password">New Password <span class="req">*</span></label>
           <input type="password" id="onboard-new-password" class="form-control" placeholder="At least 6 characters" required>
@@ -449,25 +674,143 @@
           <label for="onboard-confirm-password">Confirm Password <span class="req">*</span></label>
           <input type="password" id="onboard-confirm-password" class="form-control" placeholder="Retype your password" required>
         </div>
-
-        <button type="button" onclick="submitOnboardingPassword()" class="btn-submit-lost w-100 mt-3" style="background: var(--primary); border:none; padding: 12px; font-size: 1rem;">
-          Save Password & Continue
-        </button>
+        <button type="button" onclick="submitOnboardingPassword()" class="btn-submit-lost w-100 mt-2" style="background: var(--primary); border:none; padding: 12px; font-size: 1rem;">Save & Continue</button>
       </div>
     </div>
   </div>
 </div>
 
-<!-- TOASTS -->
+<!-- MODAL: MATCH DETAILS -->
+<div class="modal fade" id="modal-match-details" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow" style="border-radius:16px; overflow:hidden;">
+      <div class="modal-header border-0 pb-0" style="background: var(--bg);">
+        <h5 class="modal-title fw-bold" style="font-family:'Sora',sans-serif; font-size:1.1rem;">
+          <i class="bi bi-link-45deg text-primary me-2"></i>Match Details
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4" id="match-details-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: USER DETAILS -->
+<div class="modal fade" id="modal-user-details" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow" style="border-radius:16px; overflow:hidden;">
+      <div class="modal-header border-0 pb-0" style="background: var(--bg);">
+        <h5 class="modal-title fw-bold" style="font-family:'Sora',sans-serif; font-size:1.1rem;">
+          <i class="bi bi-person-vcard text-primary me-2"></i>User Details
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4" id="user-details-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: HANDOVER INSTRUCTIONS (shown to finder after logging) -->
+<div class="modal fade" id="modal-handover-instructions" tabindex="-1" data-bs-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow" style="border-radius:16px; overflow:hidden;">
+      <div style="background: #0EA5E9; padding: 24px; text-align: center;">
+        <div style="width: 60px; height: 60px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+          <i class="bi bi-box-arrow-in-down" style="font-size: 1.8rem; color: white;"></i>
+        </div>
+        <h4 style="color: white; font-family: 'Sora', sans-serif; font-weight: 800; margin: 0;">One last step!</h4>
+        <p style="color: #BAE6FD; font-size: 0.9rem; margin: 8px 0 0;">Your item has been logged. Please hand it over so it can be matched.</p>
+      </div>
+      <div class="modal-form-body" style="padding: 24px 32px;">
+        <div class="p-3 rounded-3 mb-3" style="background: #F0F9FF; border: 1px solid #BAE6FD;">
+          <div class="fw-bold mb-2" style="font-size: 0.75rem; color: #0369A1; text-transform: uppercase;">
+            <i class="bi bi-geo-alt-fill me-1"></i> Bring the item to
+          </div>
+          <div class="fw-bold" style="font-size: 1rem; color: var(--navy);">Lost &amp; Found Office</div>
+          <div class="text-muted" style="font-size: 0.85rem;">Ground Floor, Student Services Building</div>
+          <div class="text-muted" style="font-size: 0.85rem; margin-top: 6px;">
+            <i class="bi bi-clock me-1"></i>Mon–Fri, 8:00 AM – 5:00 PM
+          </div>
+        </div>
+
+        <div class="p-3 rounded-3 mb-3" style="background: var(--bg); border: 1px solid var(--border);">
+          <div class="fw-bold mb-2" style="font-size: 0.75rem; color: var(--slate); text-transform: uppercase;">Why this matters</div>
+          <ul class="mb-0" style="font-size: 0.85rem; color: var(--slate); padding-left: 18px;">
+            <li>Your item won't be matched until the office has it</li>
+            <li>The owner can only claim it once it's physically there</li>
+            <li>Keeps you safe — you're not responsible for the item</li>
+          </ul>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary flex-fill" data-bs-dismiss="modal" style="border-radius:9px;">
+            I'll drop it off later
+          </button>
+          <button class="btn btn-primary flex-fill" onclick="markFinderHandedOver()" style="background: #0EA5E9; border: none; border-radius:9px;">
+            <i class="bi bi-check2-circle me-1"></i>I'm on my way
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRM HANDOVER (Admin) -->
+<div class="modal fade" id="modal-confirm-handover" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow" style="border-radius:16px; overflow:hidden;">
+      
+      <div style="background: #0EA5E9; padding: 24px; text-align: center;">
+        <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+          <i class="bi bi-box-arrow-in-down" style="font-size: 1.6rem; color: white;"></i>
+        </div>
+        <h4 style="color: white; font-family: 'Sora', sans-serif; font-weight: 800; margin: 0;">Receive Item</h4>
+        <p style="color: #BAE6FD; font-size: 0.9rem; margin: 6px 0 0;" id="handover-item-name">Item Name</p>
+      </div>
+
+      <div class="modal-form-body" style="padding: 24px;">
+        <div class="modal-form-group">
+          <label for="handover-location">Custody Location <span class="req">*</span></label>
+          <input type="text" id="handover-location" class="form-control" value="Lost & Found Office" placeholder="e.g. Security Office">
+        </div>
+        <div class="modal-form-group">
+          <label for="handover-notes">Notes (Optional)</label>
+          <textarea id="handover-notes" class="form-control" rows="2" placeholder="e.g. Item is inside a plastic bag, stored in Cabinet B"></textarea>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <button type="button" class="btn-cancel-modal" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="btn-submit-handover" class="btn-submit-found" onclick="submitHandover()" style="background:#0EA5E9; border:none;">
+            <i class="bi bi-check2-circle me-1"></i> Confirm Receipt
+          </button>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CLAIM REVIEW (admin) -->
+<div class="modal fade" id="modal-claim-review" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow" style="border-radius:16px; overflow:hidden;">
+      <div class="modal-header border-0 pb-0" style="background: var(--bg);">
+        <h5 class="modal-title fw-bold" style="font-family:'Sora',sans-serif; font-size:1.1rem;">
+          <i class="bi bi-shield-check text-primary me-2"></i>Review Claim
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4" id="claim-review-content"></div>
+    </div>
+  </div>
+</div>
+
 <div class="notification" id="toast-area"></div>
 
-<!-- CHART.JS FOR ANALYTICS -->
+<!-- ══════════════════════ SCRIPTS ══════════════════════ -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<!-- BOOTSTRAP JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 
-<!-- FIREBASE AUTHENTICATION SDK -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -490,36 +833,47 @@
     try {
       const result = await signInWithPopup(auth, provider);
       const token = await result.user.getIdToken();
-      
-      // Dynamically set the URL based on environment (localhost vs Render)
-      const apiUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-                     ? 'http://localhost:5000' 
-                     : '';
-
-      const res = await fetch(`${apiUrl}/api/auth/firebase`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token })
-      });
-
+      const apiUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:5000' : '';
+      const res = await fetch(`${apiUrl}/api/auth/firebase`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
       const data = await res.json();
       
       if (res.ok) {
         currentUser = data;
-        document.getElementById('login-screen').style.display = 'none';
         
+        if (currentUser.token) {
+          authToken = currentUser.token;
+          localStorage.setItem('token', currentUser.token);
+        }
+
         if (currentUser.needsPassword) {
+          document.getElementById('login-screen').style.display = 'none';
+          document.getElementById('login-screen').classList.remove('fade-out');
+          document.getElementById('onboard-name').value = currentUser.name || '';
           const modal = new bootstrap.Modal(document.getElementById('modal-set-password'));
           modal.show();
+          document.getElementById('modal-set-password').addEventListener('hidden.bs.modal', function () {
+            if (document.getElementById('app-screen').style.display === 'none' || !document.getElementById('app-screen').style.display) {
+              currentUser = null;
+              const loginScreen = document.getElementById('login-screen');
+              loginScreen.style.display = 'flex';
+              loginScreen.classList.remove('fade-out');
+            }
+          }, { once: true });
         } else {
-          document.getElementById('app-screen').style.display = 'block';
-          document.getElementById('nav-username').textContent = currentUser.name;
-          document.getElementById('nav-role-badge').textContent = currentUser.role.toUpperCase();
-          document.getElementById('nav-avatar').textContent = currentUser.initials;
+          const loginScreen = document.getElementById('login-screen');
+          const appScreen = document.getElementById('app-screen');
+          loginScreen.style.display = 'none';
+          loginScreen.classList.remove('fade-out');
+          appScreen.style.display = 'block';
+          void appScreen.offsetWidth;
+          appScreen.classList.add('fade-in');
           
-          applyRoleVisibility(currentUser.role);
+          document.getElementById('nav-username').textContent = currentUser.name || 'User';
+          document.getElementById('nav-role-badge').textContent = (currentUser.role || 'reporter').toUpperCase();
+          document.getElementById('nav-avatar').textContent = currentUser.initials || 'U';
+
+          applyRoleVisibility(currentUser.role || 'reporter');
           if (typeof updateTopBarGreeting === 'function') updateTopBarGreeting(); 
-          
           loadAllData();
           navigateTo('dashboard');
           showToast('Logged in with Google!', 'success');
@@ -534,9 +888,10 @@
   };
 </script>
 
-<!-- YOUR CUSTOM SCRIPTS -->
 <script src="js/lostItems.js"></script>
 <script src="js/matches.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/claims.js"></script>
 
 </body>
 </html>

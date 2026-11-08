@@ -1,15 +1,12 @@
 const express = require('express');
 const router  = express.Router();
-const {
-  getAllClaims,
-  createClaim,
-  updateClaim,
-  deleteClaim
-} = require('../controllers/claimController');
+const { getAllClaims, getClaimById, createClaim, reviewClaim, updateClaim, deleteClaim } = require('../controllers/claimController');
+const { protect, admin } = require('../middleware/authMiddleware');
 
-router.get('/',       getAllClaims);
-router.post('/',      createClaim);
-router.put('/:id',    updateClaim);
-router.delete('/:id', deleteClaim);
-
+router.get('/',                protect, getAllClaims);
+router.get('/:id',             protect, getClaimById);
+router.post('/',               protect, createClaim);
+router.put('/:id/review',      protect, admin, reviewClaim);
+router.put('/:id',             protect, updateClaim);
+router.delete('/:id',          protect, admin, deleteClaim);
 module.exports = router;

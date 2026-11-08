@@ -1,46 +1,66 @@
-const express   = require('express');
-const cors      = require('cors');
-const dotenv    = require('dotenv');
-const path      = require('path');
-const connectDB = require('./config/db');
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const mongoose = require('mongoose');
+const dns = require('dns');
 
-dotenv.config();
-connectDB();
+// Route Imports
+const lostItemRoutes = require('./routes/lostItemRoutes');
+const foundItemRoutes = require('./routes/foundItemRoutes');
+const matchRoutes = require('./routes/matchRoutes');
+const claimRoutes = require('./routes/claimRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const reportRoutes = require('./routes/reportRoutes');
+const userRoutes = require('./routes/userRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
 // Middleware
-app.use(cors()); // Allows requests from any origin (fine for your setup)
+app.use(cors());
 app.use(express.json());
+
+// Serve uploaded images statically
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Routes
-const lostItemRoutes     = require('./routes/lostItemRoutes');
-const foundItemRoutes    = require('./routes/foundItemRoutes');
-const userRoutes         = require('./routes/userRoutes');
-const claimRoutes        = require('./routes/claimRoutes');
-const notificationRoutes = require('./routes/notificationRoutes');
-const reportRoutes       = require('./routes/reportRoutes');
-const matchRoutes        = require('./routes/matchRoutes');
-const authRoutes         = require('./routes/authRoutes');
+// ── DATABASE CONNECTION ──
+dns.setServers(['8.8.8.8', '8.8.4.4', '1.1.1.1', '1.0.0.1']);
 
-// API Endpoints
-app.use('/api/lostItems',     lostItemRoutes);
-app.use('/api/foundItems',    foundItemRoutes);
-app.use('/api/users',         userRoutes);
-app.use('/api/claims',        claimRoutes);
+const connectDB = async () => {
+  try {
+    const conn = await mongoose.connect(process.env.MONGO_URI, {
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
+    console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+    console.log(`📊 Database: ${conn.connection.name}`);
+  } catch (error) {
+    console.error('❌ MongoDB Connection Error:', error.message);
+    process.exit(1);
+  }
+};
+
+connectDB();
+
+// Init Cron Jobs
+try {
+  const startCronJobs = require('./utils/cronJobs');
+  startCronJobs();
+} catch (err) {
+  console.log('⚠️ Cron jobs not started (file missing or error)');
+}
+
+// Mount Routes
+app.use('/api/lostItems', lostItemRoutes);
+app.use('/api/foundItems', foundItemRoutes);
+app.use('/api/matches', matchRoutes);
+app.use('/api/claims', claimRoutes);
 app.use('/api/notifications', notificationRoutes);
-app.use('/api/reports',       reportRoutes);
-app.use('/api/matches',       matchRoutes);
-app.use('/api/auth',          authRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/auth', authRoutes);
 
-// Serve the frontend (index.html loads at the root URL)
-app.use(express.static(path.join(__dirname, '../frontend')));
-
-// Catch-all route to serve index.html for any non-API requests (helps with client-side routing)
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../frontend/index.html'));
-});
-
+// Start Server
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT} ✅`));
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
