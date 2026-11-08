@@ -51,7 +51,7 @@ try {
   console.log('⚠️ Cron jobs not started (file missing or error)');
 }
 
-// Mount Routes
+// Mount API Routes
 app.use('/api/lostItems', lostItemRoutes);
 app.use('/api/foundItems', foundItemRoutes);
 app.use('/api/matches', matchRoutes);
@@ -60,6 +60,24 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/auth', authRoutes);
+
+// 🚨 ADDITION 1: Health Check Route
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'success', message: 'Lost & Found API is running!' });
+});
+
+// 🚨 ADDITION 2: Serve the Frontend (If you want to host everything on Render)
+// This assumes your 'frontend' folder is one level up from 'backend'
+const frontendPath = path.join(__dirname, '../frontend');
+app.use(express.static(frontendPath));
+
+// Catch-all route to send index.html for any non-API request
+app.get('*', (req, res) => {
+  // Only send index.html if the request isn't for an API route
+  if (!req.path.startsWith('/api')) {
+    res.sendFile(path.join(frontendPath, 'index.html'));
+  }
+});
 
 // Start Server
 const PORT = process.env.PORT || 5000;
