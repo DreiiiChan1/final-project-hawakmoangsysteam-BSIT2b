@@ -107,7 +107,7 @@ async function doLogin() {
   loginBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Signing in...';
 
   try {
-    const res = await authFetch(`${API_USERS}/login`, {
+    const res = await fetch(`${API_USERS}/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password: pass })
@@ -182,7 +182,7 @@ async function doRegister() {
   regBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Creating...';
 
   try {
-    const res = await authFetch(`${API_USERS}/register`, {
+    const res = await fetch(`${API_USERS}/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, password, studentId, course, contactNo, socialMedia })
@@ -234,7 +234,6 @@ function doLogout() {
 
 function applyRoleVisibility(role) {
   const isReporter = role === 'reporter';
-  // Changed to strictly check for 'admin'
   const isPrivileged = role === 'admin'; 
   
   document.querySelectorAll('.admin-only').forEach(e => e.style.display = isPrivileged ? '' : 'none');

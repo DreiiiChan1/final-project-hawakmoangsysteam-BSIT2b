@@ -1,6 +1,5 @@
 // ==========================================
 // LOST & FOUND SYSTEM — CLAIMS PAGE
-// Requires: lostItems.js (for API_CLAIMS, currentUser, statusBadge, showToast, loadAllData)
 // ==========================================
 
 let cachedClaims = [];
@@ -16,7 +15,14 @@ async function renderClaimsPage() {
     let url = API_CLAIMS;
     if (currentClaimFilter !== 'all') url += `?status=${currentClaimFilter}`;
 
-    const res    = await fetch(url);
+    // 🚨 FIX: Using authFetch to securely send the JWT token
+    const res = await authFetch(url);
+    
+    // 🚨 FIX: Check if the response is OK (prevents "No claims yet" on errors)
+    if (!res.ok) {
+      throw new Error('Failed to fetch claims');
+    }
+
     const claims = await res.json();
     cachedClaims = claims;
 
@@ -55,7 +61,9 @@ async function renderClaimsPage() {
       </tr>`;
     }).join('');
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Failed to load claims.</td></tr>';
+    console.error('Claims Page Error:', err);
+    // 🚨 FIX: Show a proper error message if the token is invalid
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">Failed to load claims. Please ensure you are logged in.</td></tr>';
   }
 }
 
@@ -128,7 +136,8 @@ async function submitClaimReview(claimId) {
   if (!decision) return showToast('Please choose a decision.', 'danger');
 
   try {
-    const res = await fetch(`${API_CLAIMS}/${claimId}/review`, {
+    // 🚨 FIX: Using authFetch here too
+    const res = await authFetch(`${API_CLAIMS}/${claimId}/review`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ decision, remarks, adminId: currentUser?._id })
@@ -142,7 +151,8 @@ async function submitClaimReview(claimId) {
 
     await loadAllData();
     renderClaimsPage();
-  } catch {
-    showToast('Server error.', 'danger');
+  } catch (error) {
+    console.error(error);
+    showToast('Server error. Please try again.', 'danger');
   }
 }
