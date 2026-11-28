@@ -186,7 +186,8 @@ class MatchingService {
     const foundItem = await FoundItem.findById(foundItemId);
     if (!foundItem) throw new Error('Found item not found');
 
-    const lostItems = await LostItem.find({ status: 'lost' });
+    // 🚨 FIX: Search for both 'lost' and 'pending' statuses
+    const lostItems = await LostItem.find({ status: { $in: ['lost', 'pending'] } });
     const potentialMatches = [];
 
     for (const lostItem of lostItems) {
